@@ -1,0 +1,29 @@
+name: Menu do Telegram
+
+# Manual. Usa o segredo TELEGRAM_BOT_TOKEN. Não cria webhook.
+on:
+  workflow_dispatch:
+    inputs:
+      mini_app_url:
+        description: "URL HTTPS do Mini App"
+        required: true
+        default: "https://stalinesatola.github.io/kinguila/"
+
+permissions:
+  contents: read
+
+jobs:
+  menu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run telegram-menu
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          MINI_APP_URL: ${{ inputs.mini_app_url }}
