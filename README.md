@@ -76,7 +76,7 @@ O GitHub Pages também fica. O site do Telegram é servido na raiz do domínio `
 1. No [@BotFather](https://t.me/BotFather): **@kinguilabot → Serverless** e ligar a funcionalidade.
 2. **Serverless → CLI Access → Access token.** É um token `app:…`, diferente do token da API do bot.
 3. No GitHub: **Settings → Secrets and variables → Actions → New repository secret**, nome `TGCLOUD_TOKEN`. Não o ponha no git.
-4. Faça merge e deixe o workflow **Telegram Serverless** correr (ou lance-o à mão). Sem o segredo o workflow termina sem erro e não publica.
+4. Faça merge e deixe o workflow **Telegram Serverless** correr (ou lance-o à mão). Sem o segredo o workflow termina sem erro e não publica. O job faz `tgcloud fetch` antes do `push`, porque um runner novo não traz o estado da última publicação.
 5. O Mini App está em [https://app9273090491.tgcloud.ai/](https://app9273090491.tgcloud.ai/). Esse URL já está em `tgcloud/lib/publico.js`, por isso o `/start` mostra «Abrir Kinguila». No BotFather, o Menu Button (texto `Taxas`) deve apontar para o mesmo endereço.
 6. O workflow aplica as tabelas com `npx tgcloud migrate --safe`. Se o comando pedir confirmação, corra `npx tgcloud migrate` uma vez na sua máquina, depois de `npx tgcloud login`.
 
