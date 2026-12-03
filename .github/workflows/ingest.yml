@@ -1,0 +1,57 @@
+name: Ingestão de taxas
+
+# 06:00–21:00 Africa/Luanda (UTC+1) = 05:00–20:00 UTC, de hora a hora.
+# O GITHUB_TOKEN não volta a disparar o workflow de Pages. Por isso este
+# workflow faz o commit dos JSON e publica o site no mesmo sítio.
+on:
+  schedule:
+    - cron: "0 5-20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  ingerir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/configure-pages@v5
+      - run: npm ci
+      - run: npm run ingest
+      - name: Guardar data/taxas.json e o histórico
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then
+            echo "Sem alterações em data/."
+          else
+            git commit -m "dados: actualizar taxas de câmbio"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+      - run: npm run build
+        env:
+          VITE_BASE: /${{ github.event.repository.name }}/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4

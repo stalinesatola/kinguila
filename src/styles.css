@@ -1,0 +1,320 @@
+:root {
+  color-scheme: light;
+  --bg: #efe6d2;
+  --bg-elev: #fffaf0;
+  --text: #1c2418;
+  --hint: #5c6654;
+  --line: #e3d5b8;
+  --link: #8a5310;
+  --button: #1e4d34;
+  --button-text: #f4f7ef;
+  --danger: #8d2f24;
+  --shadow: 0 12px 28px rgba(48, 36, 12, 0.08);
+  --accent-bna: #1e4d34;
+  --accent-kinguila: #a97812;
+  --accent-bancos: #234e86;
+  --accent-casas: #8a4032;
+  --warn-bg: #f6e4bf;
+  --banner-bg: #f6d7d1;
+  --radius: 18px;
+  --max: 440px;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-telegram="1"]) {
+    color-scheme: dark;
+    --bg: #121611;
+    --bg-elev: #1c2319;
+    --text: #f3f0e6;
+    --hint: #b7c0ab;
+    --line: rgba(243, 240, 230, 0.14);
+    --link: #e6c27a;
+    --button: #2f6b45;
+    --button-text: #f4f7ef;
+    --danger: #f0a598;
+    --shadow: none;
+    --warn-bg: rgba(233, 184, 74, 0.16);
+    --banner-bg: rgba(240, 165, 152, 0.16);
+  }
+}
+
+:root[data-scheme="dark"] {
+  color-scheme: dark;
+  --bg: #121611;
+  --bg-elev: #1c2319;
+  --text: #f3f0e6;
+  --hint: #b7c0ab;
+  --line: rgba(243, 240, 230, 0.14);
+  --link: #e6c27a;
+  --button: #2f6b45;
+  --button-text: #f4f7ef;
+  --danger: #f0a598;
+  --shadow: none;
+  --warn-bg: rgba(233, 184, 74, 0.16);
+  --banner-bg: rgba(240, 165, 152, 0.16);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(1200px 400px at 50% -10%, rgba(169, 120, 18, 0.16), transparent 55%),
+    var(--bg);
+  color: var(--text);
+}
+
+button, input { font: inherit; color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.pagina {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: calc(20px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+}
+
+.marca {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.marca svg { width: 42px; height: 42px; flex: none; }
+
+.marca h1 {
+  margin: 0;
+  font-family: Georgia, "Iowan Old Style", Palatino, serif;
+  font-size: 1.85rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.marca p { margin: 4px 0 0; color: var(--hint); }
+
+.quando {
+  margin: 18px 0 0;
+  font-size: 0.95rem;
+}
+
+.sub, .explicacao, .nota, .spread, .meta, .aviso-legal {
+  color: var(--hint);
+  font-size: 0.84rem;
+}
+
+.sub { margin: 4px 0 0; }
+
+.banner {
+  margin-top: 14px;
+  background: var(--banner-bg);
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.banner p { margin: 0 0 10px; }
+
+.esqueleto {
+  height: 128px;
+  margin-top: 12px;
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, var(--bg-elev), var(--line), var(--bg-elev));
+  background-size: 200% 100%;
+  animation: brilho 1.2s ease-in-out infinite;
+}
+
+@keyframes brilho {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .esqueleto { animation: none; }
+}
+
+.cartao, .resultado, .conversor {
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.cartao {
+  margin-top: 12px;
+  padding: 14px 14px 12px;
+  border-left: 4px solid var(--accent, var(--line));
+}
+
+.cartao[data-id="bna"] { --accent: var(--accent-bna); }
+.cartao[data-id="kinguila"] { --accent: var(--accent-kinguila); }
+.cartao[data-id="bancos"] { --accent: var(--accent-bancos); }
+.cartao[data-id="casas"] { --accent: var(--accent-casas); }
+
+.cartao-topo, .linha-taxa, .meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.cartao-topo { align-items: flex-start; }
+
+.cartao h2, .conversor h2 {
+  margin: 0;
+  font-family: Georgia, "Iowan Old Style", Palatino, serif;
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+.cartao-topo p, .par h3, .rotulo, .rotulo-resultado {
+  margin: 2px 0 0;
+  color: var(--hint);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.aviso-cartao {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--warn-bg);
+  color: var(--text);
+  font-size: 0.84rem;
+}
+
+.pares {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.par h3 { margin-bottom: 6px; }
+
+.valor {
+  font-family: Georgia, "Iowan Old Style", Palatino, serif;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(1rem, 3.6vw, 1.28rem);
+  text-align: right;
+}
+
+.delta {
+  display: block;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 0.72rem;
+  color: var(--hint);
+}
+
+.spread, .nota, .meta { margin: 8px 0 0; }
+
+.meta a, .aviso-legal a { color: var(--link); }
+
+.chip {
+  flex: none;
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.botao {
+  appearance: none;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--button);
+  color: var(--button-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botao.secundario {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+
+.botao.principal { margin-top: 16px; }
+
+.conversor { margin-top: 16px; padding: 14px; }
+
+.conversor .voltar { margin-top: 0; }
+
+fieldset {
+  border: 0;
+  margin: 14px 0 0;
+  padding: 0;
+}
+
+legend {
+  padding: 0;
+  margin-bottom: 8px;
+  color: var(--hint);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.segmentos { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.segmentos button {
+  min-height: 40px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  padding: 0 12px;
+  cursor: pointer;
+}
+
+.segmentos button[aria-pressed="true"] {
+  background: var(--button);
+  color: var(--button-text);
+  border-color: var(--button);
+}
+
+.campo { display: block; margin-top: 14px; font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--hint); }
+
+.campo input {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  min-height: 48px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  padding: 0 12px;
+  font-size: 1.25rem;
+  letter-spacing: 0;
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.resultado { margin-top: 16px; padding: 14px; }
+
+.resultado strong {
+  display: block;
+  margin-top: 4px;
+  font-family: Georgia, "Iowan Old Style", Palatino, serif;
+  font-size: clamp(1.6rem, 6vw, 2.05rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.aviso-legal {
+  margin-top: 22px;
+  padding-top: 8px;
+}
+
+.aviso-legal p { margin: 0 0 8px; }

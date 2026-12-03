@@ -1,0 +1,155 @@
+import { useEffect, useState } from "react";
+
+import { AVISO_LEGAL, isSnapshot, type MercadoId, type Snapshot } from "../shared/tipos";
+import { Conversor } from "./components/Conversor";
+import { MercadoCard } from "./components/MercadoCard";
+import { formatQuando } from "./format";
+import { abrirLigacao, hapticToque, initTelegram, webApp } from "./telegram";
+
+type Ecra = "taxas" | "conversor";
+
+export function App() {
+  const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
+  const [aCarregar, setACarregar] = useState(true);
+  const [tentativa, setTentativa] = useState(0);
+  const [ecra, setEcra] = useState<Ecra>("taxas");
+  const [mercadoId, setMercadoId] = useState<MercadoId>("bna");
+
+  useEffect(() => {
+    initTelegram();
+  }, []);
+
+  useEffect(() => {
+    const tg = webApp();
+    const botao = tg?.BackButton;
+    if (!botao) return;
+    const voltar = () => setEcra("taxas");
+    if (ecra === "conversor") {
+      botao.show();
+      botao.onClick(voltar);
+      return () => {
+        botao.offClick(voltar);
+        botao.hide();
+      };
+    }
+    botao.hide();
+  }, [ecra]);
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    setACarregar(true);
+    fetch(`${import.meta.env.BASE_URL}data/taxas.json`, {
+      cache: "no-cache",
+      signal: ctrl.signal,
+    })
+      .then(async (resposta) => {
+        if (!resposta.ok) throw new Error("http");
+        const json: unknown = await resposta.json();
+        if (!isSnapshot(json)) throw new Error("formato");
+        setSnapshot(json);
+        setErro(null);
+      })
+      .catch((error: unknown) => {
+        if (ctrl.signal.aborted) return;
+        const formato = error instanceof Error && error.message === "formato";
+        setErro(
+          formato
+            ? "O ficheiro de taxas está num formato desconhecido."
+            : "Não foi possível carregar as taxas.",
+        );
+      })
+      .finally(() => {
+        if (!ctrl.signal.aborted) setACarregar(false);
+      });
+    return () => ctrl.abort();
+  }, [tentativa]);
+
+  function abrirConversor(id: MercadoId) {
+    setMercadoId(id);
+    setEcra("conversor");
+    hapticToque();
+  }
+
+  return (
+    <main className="pagina">
+      <header className="marca">
+        <svg viewBox="0 0 42 42" aria-hidden="true">
+          <rect width="42" height="42" rx="12" fill="#1e4d34" />
+          <path d="M12 27.5h18M14 21h14M16.5 14.5h9" stroke="#f6e7bf" strokeWidth="2.2" strokeLinecap="round" />
+        </svg>
+        <div>
+          <h1>Kinguila</h1>
+          <p>Câmbio em Angola</p>
+        </div>
+      </header>
+
+      {ecra === "taxas" ? (
+        <>
+          <p className="quando">
+            {snapshot
+              ? `Actualizado em ${formatQuando(snapshot.actualizadoEm)} (Luanda)`
+              : "Taxas de compra e venda"}
+          </p>
+          <p className="sub">USD e EUR. A verificação corre de hora a hora, das 06:00 às 21:00.</p>
+
+          {snapshot && (snapshot.desactualizado || snapshot.erros.length > 0) ? (
+            <p className="banner" role="status">
+              Não foi possível actualizar todas as fontes.
+              {snapshot.erros.length > 0
+                ? ` ${snapshot.erros.map((e) => `${e.fonte === "bna" ? "BNA" : "AngoCâmbio"}: ${e.mensagem}`).join(" ")}`
+                : ""}{" "}
+              Onde a leitura falhou, mantém-se o último valor.
+            </p>
+          ) : null}
+
+          {aCarregar && !snapshot ? (
+            <>
+              <p className="sub" role="status">
+                A carregar taxas…
+              </p>
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="esqueleto" aria-hidden="true" />
+              ))}
+            </>
+          ) : null}
+
+          {erro && !aCarregar ? (
+            <div className="banner" role="alert">
+              <p>{erro}</p>
+              <button type="button" className="botao" onClick={() => setTentativa((n) => n + 1)}>
+                Tentar de novo
+              </button>
+            </div>
+          ) : null}
+
+          {snapshot?.mercados.map((mercado) => (
+            <MercadoCard key={mercado.id} mercado={mercado} onConverter={abrirConversor} />
+          ))}
+
+          {snapshot ? (
+            <button type="button" className="botao principal" onClick={() => abrirConversor(mercadoId)}>
+              Converter
+            </button>
+          ) : null}
+        </>
+      ) : snapshot ? (
+        <Conversor
+          mercados={snapshot.mercados}
+          mercadoId={mercadoId}
+          onMercado={setMercadoId}
+          onVoltar={() => setEcra("taxas")}
+        />
+      ) : null}
+
+      <footer className="aviso-legal">
+        <p>{AVISO_LEGAL}</p>
+        <p>
+          <a href="https://t.me/kinguilabot" onClick={(e) => abrirLigacao(e, "https://t.me/kinguilabot")}>
+            @kinguilabot
+          </a>
+        </p>
+      </footer>
+    </main>
+  );
+}
