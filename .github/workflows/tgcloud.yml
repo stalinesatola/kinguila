@@ -1,0 +1,39 @@
+name: Telegram Serverless
+
+# A CLI 0.2 não tem o subcomando `deploy`. O deploy é `tgcloud push`
+# (e `migrate --safe` para criar as tabelas sem perguntas).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tgcloud
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Publicar no Telegram Serverless
+        env:
+          TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
+        run: |
+          if [ -z "$TGCLOUD_TOKEN" ]; then
+            echo "Segredo TGCLOUD_TOKEN ausente. Deploy ignorado."
+            exit 0
+          fi
+          npm run sync:motor
+          npm run build
+          npx tgcloud push
+          npx tgcloud migrate --safe

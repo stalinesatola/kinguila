@@ -1,0 +1,10 @@
+{
+  "calibradoEm": "2026-12-02",
+  "fonteCalibracao": "Boletim público da AngoCâmbio de 2026-12-02 18:00:10 (Africa/Luanda). As margens são iguais em USD e EUR e repetem-se na taxa anterior. O ZAR usa as mesmas margens: o BNA publica a taxa oficial e a AngoCâmbio não traz rand nesse boletim.",
+  "casasDecimais": 3,
+  "mercados": {
+    "bancos": { "compra": 0.003, "venda": 0.03 },
+    "casas": { "compra": 0.036, "venda": 0.22 },
+    "kinguila": { "compra": 0.098, "venda": 0.32 }
+  }
+}

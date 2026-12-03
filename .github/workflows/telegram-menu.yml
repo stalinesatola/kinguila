@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       mini_app_url:
-        description: "URL HTTPS do Mini App"
+        description: "URL HTTPS do Mini App (a do tgcloud, https://app<id>.tgcloud.ai/)"
         required: true
         default: "https://stalinesatola.github.io/kinguila/"
 

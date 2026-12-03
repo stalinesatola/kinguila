@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 
-import { AVISO_LEGAL, isSnapshot, type MercadoId, type Snapshot } from "../shared/tipos";
+import { AVISO_LEGAL, type MercadoId, type Snapshot } from "../shared/tipos";
+import { carregarTaxas, type ViaTaxas } from "./carregar";
 import { Conversor } from "./components/Conversor";
 import { MercadoCard } from "./components/MercadoCard";
 import { formatQuando } from "./format";
-import { abrirLigacao, hapticToque, initTelegram, webApp } from "./telegram";
+import { abrirLigacao, chamarTaxas, hapticToque, initTelegram, webApp } from "./telegram";
 
 type Ecra = "taxas" | "conversor";
 
@@ -15,6 +16,7 @@ export function App() {
   const [tentativa, setTentativa] = useState(0);
   const [ecra, setEcra] = useState<Ecra>("taxas");
   const [mercadoId, setMercadoId] = useState<MercadoId>("bna");
+  const [via, setVia] = useState<ViaTaxas | null>(null);
 
   useEffect(() => {
     initTelegram();
@@ -39,15 +41,12 @@ export function App() {
   useEffect(() => {
     const ctrl = new AbortController();
     setACarregar(true);
-    fetch(`${import.meta.env.BASE_URL}data/taxas.json`, {
-      cache: "no-cache",
-      signal: ctrl.signal,
-    })
-      .then(async (resposta) => {
-        if (!resposta.ok) throw new Error("http");
-        const json: unknown = await resposta.json();
-        if (!isSnapshot(json)) throw new Error("formato");
-        setSnapshot(json);
+    const chamar = webApp()?.Serverless?.call ? chamarTaxas : undefined;
+    carregarTaxas({ baseUrl: import.meta.env.BASE_URL, signal: ctrl.signal, chamar })
+      .then(({ snapshot: dados, via: origem }) => {
+        if (ctrl.signal.aborted) return;
+        setSnapshot(dados);
+        setVia(origem);
         setErro(null);
       })
       .catch((error: unknown) => {
@@ -65,11 +64,29 @@ export function App() {
     return () => ctrl.abort();
   }, [tentativa]);
 
-  function abrirConversor(id: MercadoId) {
+  function avisoActualizacao(snapshot: Snapshot): string | null {
+  if (snapshot.mercados.some((m) => m.desactualizado)) {
+    return "Não foi possível actualizar. A mostrar o último valor guardado.";
+  }
+  if (snapshot.metodo === "angocambio" || snapshot.metodo === "misto") {
+    const detalhe = snapshot.erros
+      .map((e) => `${e.fonte === "bna" ? "BNA" : "AngoCâmbio"}: ${e.mensagem}`)
+      .join(" ");
+    return `Parte da leitura oficial falhou. ${detalhe} Onde o BNA não respondeu, a fonte indicada é a AngoCâmbio.`.replace(
+      /\s+/g,
+      " ",
+    );
+  }
+  return null;
+}
+
+function abrirConversor(id: MercadoId) {
     setMercadoId(id);
     setEcra("conversor");
     hapticToque();
   }
+
+  const aviso = snapshot ? avisoActualizacao(snapshot) : null;
 
   return (
     <main className="pagina">
@@ -91,15 +108,16 @@ export function App() {
               ? `Actualizado em ${formatQuando(snapshot.actualizadoEm)} (Luanda)`
               : "Taxas de compra e venda"}
           </p>
-          <p className="sub">USD e EUR. A verificação corre de hora a hora, das 06:00 às 21:00.</p>
+          <p className="sub">
+            USD, EUR e ZAR.
+            {via === "telegram"
+              ? " Lidas no Telegram; a cache renova se tiver mais de uma hora."
+              : " Pré-visualização a partir do ficheiro publicado."}
+          </p>
 
-          {snapshot && (snapshot.desactualizado || snapshot.erros.length > 0) ? (
+          {aviso ? (
             <p className="banner" role="status">
-              Não foi possível actualizar todas as fontes.
-              {snapshot.erros.length > 0
-                ? ` ${snapshot.erros.map((e) => `${e.fonte === "bna" ? "BNA" : "AngoCâmbio"}: ${e.mensagem}`).join(" ")}`
-                : ""}{" "}
-              Onde a leitura falhou, mantém-se o último valor.
+              {aviso}
             </p>
           ) : null}
 

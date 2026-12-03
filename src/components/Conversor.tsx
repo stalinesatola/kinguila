@@ -14,7 +14,7 @@ type Props = {
 
 type LadoTaxa = "compra" | "venda";
 
-const MOEDAS: MoedaCodigo[] = ["USD", "EUR"];
+const MOEDAS: MoedaCodigo[] = ["USD", "EUR", "ZAR"];
 
 export function Conversor({ mercados, mercadoId, onMercado, onVoltar }: Props) {
   const [moeda, setMoeda] = useState<MoedaCodigo>("USD");
@@ -29,7 +29,7 @@ export function Conversor({ mercados, mercadoId, onMercado, onVoltar }: Props) {
   const de = kwanzaParaMoeda ? "AOA" : moeda;
   const para = kwanzaParaMoeda ? moeda : "AOA";
   const valor = mercado && taxa != null && montante != null ? converter(montante, de, para, taxa) : null;
-  const nomeDestino = moeda === "USD" ? "dólares" : "euros";
+  const nomeDestino = moeda === "USD" ? "dólares" : moeda === "EUR" ? "euros" : "randes";
 
   return (
     <section className="conversor" aria-label="Conversor">
