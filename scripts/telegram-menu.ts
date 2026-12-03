@@ -27,7 +27,7 @@ function carregarEnv(): void {
 }
 
 function urlDoMiniApp(): string {
-  const bruto = process.env.MINI_APP_URL?.trim() || "https://stalinesatola.github.io/kinguila/";
+  const bruto = process.env.MINI_APP_URL?.trim() || "https://app9273090491.tgcloud.ai/";
   if (!bruto.startsWith("https://")) {
     console.error("MINI_APP_URL tem de começar por https://");
     process.exit(1);

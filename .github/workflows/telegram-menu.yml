@@ -7,7 +7,7 @@ on:
       mini_app_url:
         description: "URL HTTPS do Mini App (a do tgcloud, https://app<id>.tgcloud.ai/)"
         required: true
-        default: "https://stalinesatola.github.io/kinguila/"
+        default: "https://app9273090491.tgcloud.ai/"
 
 permissions:
   contents: read

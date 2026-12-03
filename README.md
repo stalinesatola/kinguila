@@ -2,7 +2,7 @@
 
 Mini App de Telegram com as taxas de câmbio em Angola: **BNA**, **Kinguila** (mercado paralelo), **bancos comerciais** e **casa de câmbio**. Compra e venda de USD e EUR, em português, com um conversor de kwanzas.
 
-O bot é [@kinguilabot](https://t.me/kinguilabot). Dentro do Telegram o Mini App corre no Telegram Serverless (`https://app<app_id>.tgcloud.ai/`) e pede as taxas ao endpoint `taxas`. Num browser normal lê o JSON do GitHub Pages. O telemóvel nunca chama o BNA nem a AngoCâmbio.
+O bot é [@kinguilabot](https://t.me/kinguilabot). Dentro do Telegram o Mini App é [https://app9273090491.tgcloud.ai/](https://app9273090491.tgcloud.ai/) e pede as taxas ao endpoint `taxas`. O `/start` abre esse endereço. Num browser normal lê o JSON do GitHub Pages. O telemóvel nunca chama o BNA nem a AngoCâmbio.
 
 As taxas são **indicativas**. Os cartões de bancos, casa de câmbio e kinguila são estimativas sobre a taxa oficial do BNA. A taxa do kinguila não é uma oferta. O câmbio em Angola faz-se em instituições autorizadas pelo BNA.
 
@@ -77,7 +77,7 @@ O GitHub Pages também fica. O site do Telegram é servido na raiz do domínio `
 2. **Serverless → CLI Access → Access token.** É um token `app:…`, diferente do token da API do bot.
 3. No GitHub: **Settings → Secrets and variables → Actions → New repository secret**, nome `TGCLOUD_TOKEN`. Não o ponha no git.
 4. Faça merge e deixe o workflow **Telegram Serverless** correr (ou lance-o à mão). Sem o segredo o workflow termina sem erro e não publica.
-5. O `push` imprime `https://app<app_id>.tgcloud.ai/`. Use esse URL no Menu Button do BotFather (texto `Taxas`). Pode também colá-lo em `tgcloud/lib/publico.js` (`MINI_APP_URL`) para o `/start` mostrar o botão «Abrir Kinguila», e voltar a publicar.
+5. O Mini App está em [https://app9273090491.tgcloud.ai/](https://app9273090491.tgcloud.ai/). Esse URL já está em `tgcloud/lib/publico.js`, por isso o `/start` mostra «Abrir Kinguila». No BotFather, o Menu Button (texto `Taxas`) deve apontar para o mesmo endereço.
 6. O workflow aplica as tabelas com `npx tgcloud migrate --safe`. Se o comando pedir confirmação, corra `npx tgcloud migrate` uma vez na sua máquina, depois de `npx tgcloud login`.
 
 Sem `TGCLOUD_TOKEN` não dá para fazer `tgcloud run` nem `push` a partir daqui. Os testes locais cobrem a recolha, a cache e os comandos.
@@ -126,13 +126,13 @@ No BotFather:
 
 1. `/mybots` → **@kinguilabot** → **Bot Settings** → **Menu Button** → **Configure menu button**.
 2. Texto do botão: `Taxas`.
-3. URL: `https://stalinesatola.github.io/kinguila/`
+3. URL: `https://app9273090491.tgcloud.ai/`
 
 Em alternativa, guarde o token do BotFather como segredo do repositório e deixe o workflow fazê-lo:
 
 1. **Settings → Secrets and variables → Actions → New repository secret**.
 2. Nome: `TELEGRAM_BOT_TOKEN`. Valor: o token. Não o ponha no git, no README nem num issue.
-3. **Actions → Menu do Telegram → Run workflow**. O URL por omissão já é o do Pages.
+3. **Actions → Menu do Telegram → Run workflow**. O URL por omissão já é o do Mini App no Telegram. O Pages (`https://stalinesatola.github.io/kinguila/`) fica só para abrir no browser.
 
 O script chama `setChatMenuButton` e `setMyCommands`. Não escreve o token nos logs.
 

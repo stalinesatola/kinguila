@@ -6,6 +6,7 @@ import { impressaoTaxas, montarSnapshot, parseAngoCambio, parseBnaResposta, type
 import { validarSpreads } from "../shared/spreads";
 import { garantirBoletim } from "../tgcloud/lib/boletim.js";
 import { responder, interpretar } from "../tgcloud/lib/comandos.js";
+import { MINI_APP_URL } from "../tgcloud/lib/publico.js";
 import { IDADE_MAXIMA_MS, boletimFresco } from "../tgcloud/lib/frescura.js";
 import { recolher } from "../tgcloud/lib/obter.js";
 import { impressaoTaxas as impressaoMotor, montarSnapshot as montarMotor } from "../tgcloud/lib/motor.js";
@@ -173,6 +174,8 @@ describe("comandos", () => {
     const teclado = comUrl.reply_markup;
     if (!teclado) throw new Error("botão em falta");
     expect(teclado.inline_keyboard[0][0].web_app.url).toBe("https://app1.tgcloud.ai/");
+    const oficial = responder("start", { miniAppUrl: MINI_APP_URL });
+    expect(oficial.reply_markup?.inline_keyboard[0][0].web_app.url).toBe("https://app9273090491.tgcloud.ai/");
   });
 
   it("o /taxas resume os quatro cartões", () => {
