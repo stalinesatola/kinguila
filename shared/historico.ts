@@ -1,4 +1,4 @@
-import { ORDEM_MERCADOS, type MercadoId, type Snapshot } from "./tipos";
+import { MOEDAS, ORDEM_MERCADOS, type MercadoId, type MoedaCodigo, type Snapshot } from "./tipos";
 
 export type HistoryLado = { compra: number | null; venda: number | null };
 
@@ -8,8 +8,7 @@ export type HistoryEntry = {
     MercadoId,
     {
       dataFonte: string | null;
-      USD: HistoryLado;
-      EUR: HistoryLado;
+      moedas: Record<MoedaCodigo, HistoryLado>;
     }
   >;
 };
@@ -37,8 +36,12 @@ export function entradaDe(snapshot: Snapshot): HistoryEntry {
     const m = snapshot.mercados.find((item) => item.id === id);
     mercados[id] = {
       dataFonte: m?.dataFonte ?? null,
-      USD: { compra: m?.moedas.USD.compra ?? null, venda: m?.moedas.USD.venda ?? null },
-      EUR: { compra: m?.moedas.EUR.compra ?? null, venda: m?.moedas.EUR.venda ?? null },
+      moedas: Object.fromEntries(
+        MOEDAS.map((codigo) => [
+          codigo,
+          { compra: m?.moedas[codigo].compra ?? null, venda: m?.moedas[codigo].venda ?? null },
+        ]),
+      ) as Record<MoedaCodigo, HistoryLado>,
     };
   }
   return { em: snapshot.actualizadoEm, mercados };
@@ -69,14 +72,15 @@ function impressaoEntrada(entrada: HistoryEntry): string {
     ORDEM_MERCADOS.map((id) => ({
       id,
       dataFonte: entrada.mercados[id]?.dataFonte ?? null,
-      USD: {
-        c: entrada.mercados[id]?.USD.compra ?? null,
-        v: entrada.mercados[id]?.USD.venda ?? null,
-      },
-      EUR: {
-        c: entrada.mercados[id]?.EUR.compra ?? null,
-        v: entrada.mercados[id]?.EUR.venda ?? null,
-      },
+      moedas: Object.fromEntries(
+        MOEDAS.map((codigo) => [
+          codigo,
+          {
+            c: entrada.mercados[id]?.moedas?.[codigo]?.compra ?? null,
+            v: entrada.mercados[id]?.moedas?.[codigo]?.venda ?? null,
+          },
+        ]),
+      ),
     })),
   );
 }

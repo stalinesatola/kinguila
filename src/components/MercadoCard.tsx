@@ -2,7 +2,7 @@ import type { MercadoId, MercadoSnapshot, MoedaCodigo } from "../../shared/tipos
 import { formatDelta, formatKz, formatQuando } from "../format";
 import { abrirLigacao } from "../telegram";
 
-const MOEDAS: MoedaCodigo[] = ["USD", "EUR"];
+const MOEDAS: MoedaCodigo[] = ["USD", "EUR", "ZAR"];
 
 type Props = {
   mercado: MercadoSnapshot;

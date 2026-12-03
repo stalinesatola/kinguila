@@ -13,14 +13,16 @@ const ANGO_URL =
 
 /**
  * O REST do BNA devolve um par (moeda + compra ou venda) por pedido.
- * Cada corrida faz quatro pedidos sequenciais, sem repetições.
- * A AngoCâmbio só é chamada se o BNA não devolver os quatro pares.
+ * Cada corrida faz seis pedidos sequenciais (USD, EUR e ZAR), sem repetições.
+ * A AngoCâmbio só é chamada se faltar algum desses pares.
  */
 const PARES_BNA = [
   ["usd", "b"],
   ["usd", "g"],
   ["eur", "b"],
   ["eur", "g"],
+  ["zar", "b"],
+  ["zar", "g"],
 ] as const;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

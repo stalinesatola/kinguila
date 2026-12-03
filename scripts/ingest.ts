@@ -27,8 +27,8 @@ function escreverJson(ficheiro: string, valor: unknown): void {
 }
 
 function bnaCompleto(quotes: BnaQuote[]): boolean {
-  const tem = (moeda: "USD" | "EUR", tipo: "B" | "G") => quotes.some((q) => q.moeda === moeda && q.tipo === tipo);
-  return tem("USD", "B") && tem("USD", "G") && tem("EUR", "B") && tem("EUR", "G");
+  const tem = (moeda: "USD" | "EUR" | "ZAR", tipo: "B" | "G") => quotes.some((q) => q.moeda === moeda && q.tipo === tipo);
+  return (["USD", "EUR", "ZAR"] as const).every((moeda) => tem(moeda, "B") && tem(moeda, "G"));
 }
 
 function linha(m: MercadoSnapshot): string {
@@ -37,6 +37,7 @@ function linha(m: MercadoSnapshot): string {
     m.nome.padEnd(20, " "),
     `USD c ${fmt(m.moedas.USD.compra)} v ${fmt(m.moedas.USD.venda)}`,
     `EUR c ${fmt(m.moedas.EUR.compra)} v ${fmt(m.moedas.EUR.venda)}`,
+    `ZAR c ${fmt(m.moedas.ZAR.compra)} v ${fmt(m.moedas.ZAR.venda)}`,
     m.desactualizado ? "DESACTUALIZADO" : `${m.origem} · ${m.fonte}`,
     m.dataFonte ?? "sem data",
   ].join(" | ");
@@ -50,7 +51,7 @@ async function main(): Promise<void> {
   const quotes = bna.ok ? bna.quotes : [];
   let ango: FonteAngo | null = null;
   if (bnaCompleto(quotes)) {
-    console.log("AngoCâmbio não consultada: o BNA devolveu USD e EUR, compra e venda.");
+    console.log("AngoCâmbio não consultada: o BNA devolveu USD, EUR e ZAR, compra e venda.");
   } else {
     ango = await obterAngo();
   }

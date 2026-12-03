@@ -3,6 +3,7 @@ import {
   FONTE_ANGO,
   FONTE_BNA,
   MERCADO_META,
+  MOEDAS,
   ORDEM_MERCADOS,
   type ErroFonte,
   type Lado,
@@ -22,8 +23,8 @@ export type BnaQuote = {
 };
 
 export type AngoLado = {
-  compra: number;
-  venda: number;
+  compra: number | null;
+  venda: number | null;
   anteriorCompra: number | null;
   anteriorVenda: number | null;
 };
@@ -31,7 +32,11 @@ export type AngoLado = {
 export type AngoCarta = {
   id: MercadoId;
   dataFonte: string | null;
-  moedas: Record<MoedaCodigo, AngoLado>;
+  moedas: {
+    USD: AngoLado;
+    EUR: AngoLado;
+    ZAR: AngoLado | null;
+  };
 };
 
 export type FonteBna =
@@ -62,12 +67,12 @@ export function parseBnaResposta(body: unknown): BnaQuote {
   const taxa = parseNumeroObrigatorio(item.taxa, "taxa inválida");
   if (taxa <= 0) throw new Error("taxa BNA inválida");
   const codigo = String(item.codigoMoeda ?? "").trim().toUpperCase();
-  if (codigo !== "USD" && codigo !== "EUR") {
+  if (!MOEDAS.includes(codigo as MoedaCodigo)) {
     throw new Error(`moeda BNA não suportada: ${codigo || "vazia"}`);
   }
   const dataRaw = typeof item.data === "string" ? item.data.trim() : "";
   return {
-    moeda: codigo,
+    moeda: codigo as MoedaCodigo,
     tipo: ladoBna(item),
     taxa,
     data: /^\d{4}-\d{2}-\d{2}$/.test(dataRaw) ? dataRaw : null,
@@ -118,19 +123,34 @@ function parseCartaAngo(
     id: spec.id,
     dataFonte: normalizarDataAngo(rec[`${spec.prefixo}UltimaData`]),
     moedas: {
-      USD: {
-        venda: usdVenda.preco,
-        compra: usdCompra.preco,
-        anteriorVenda: usdVenda.anterior,
-        anteriorCompra: usdCompra.anterior,
-      },
-      EUR: {
-        venda: eurVenda.preco,
-        compra: eurCompra.preco,
-        anteriorVenda: eurVenda.anterior,
-        anteriorCompra: eurCompra.anterior,
-      },
+      USD: ladoAngo(usdVenda, usdCompra),
+      EUR: ladoAngo(eurVenda, eurCompra),
+      ZAR: ladoAngoOpcional(rec[`${spec.prefixo}ZARHomeVenda`], rec[`${spec.prefixo}ZARHomeCompra`]),
     },
+  };
+}
+
+function ladoAngo(
+  venda: { preco: number; anterior: number | null },
+  compra: { preco: number; anterior: number | null },
+): AngoLado {
+  return {
+    venda: venda.preco,
+    compra: compra.preco,
+    anteriorVenda: venda.anterior,
+    anteriorCompra: compra.anterior,
+  };
+}
+
+function ladoAngoOpcional(vendaRaw: unknown, compraRaw: unknown): AngoLado | null {
+  if (vendaRaw == null && compraRaw == null) return null;
+  const venda = vendaRaw == null ? null : cotacao(vendaRaw);
+  const compra = compraRaw == null ? null : cotacao(compraRaw);
+  return {
+    venda: venda?.preco ?? null,
+    compra: compra?.preco ?? null,
+    anteriorVenda: venda?.anterior ?? null,
+    anteriorCompra: compra?.anterior ?? null,
   };
 }
 
@@ -200,16 +220,19 @@ function montarBna(
   dataOficial: string | null,
   anterior: MercadoSnapshot | undefined,
 ): MercadoSnapshot {
-  const usd = ladoOficial("USD", quotes, fallback, anterior);
-  const eur = ladoOficial("EUR", quotes, fallback, anterior);
-  if (!temValor(usd, eur)) {
+  const lados = {
+    USD: ladoOficial("USD", quotes, fallback, anterior),
+    EUR: ladoOficial("EUR", quotes, fallback, anterior),
+    ZAR: ladoOficial("ZAR", quotes, fallback, anterior),
+  };
+  if (!temValor(lados)) {
     if (anterior) {
       return copiaDesactualizada(anterior, "A mostrar o último valor do BNA; as fontes falharam nesta actualização.");
     }
     return vazio("bna", ["Sem leitura do BNA nem da taxa BNA da AngoCâmbio."]);
   }
 
-  const origem = origemDosLados(usd, eur);
+  const origem = origemDosLados(lados);
   const soAngo = origem === "angocambio";
   const notas: string[] = [];
   if (soAngo) {
@@ -223,7 +246,7 @@ function montarBna(
     origem,
     estimativa: false,
     dataFonte: soAngo ? (fallback?.dataFonte ?? null) : dataOficial,
-    moedas: { USD: publicar(usd), EUR: publicar(eur) },
+    moedas: { USD: publicar(lados.USD), EUR: publicar(lados.EUR), ZAR: publicar(lados.ZAR) },
     desactualizado: false,
     notas,
   };
@@ -238,16 +261,19 @@ function montarEstimado(
   anterior: MercadoSnapshot | undefined,
 ): MercadoSnapshot {
   const margem = spreads.mercados[id];
-  const usd = ladoEstimado("USD", quotes, carta, margem, spreads.casasDecimais, anterior);
-  const eur = ladoEstimado("EUR", quotes, carta, margem, spreads.casasDecimais, anterior);
-  if (!temValor(usd, eur)) {
+  const lados = {
+    USD: ladoEstimado("USD", quotes, carta, margem, spreads.casasDecimais, anterior),
+    EUR: ladoEstimado("EUR", quotes, carta, margem, spreads.casasDecimais, anterior),
+    ZAR: ladoEstimado("ZAR", quotes, carta, margem, spreads.casasDecimais, anterior),
+  };
+  if (!temValor(lados)) {
     if (anterior) {
       return copiaDesactualizada(anterior, "A mostrar o último valor; o BNA e a AngoCâmbio falharam nesta actualização.");
     }
     return vazio(id, ["Sem taxa oficial do BNA nem valor da AngoCâmbio."]);
   }
 
-  const origem = origemDosLados(usd, eur);
+  const origem = origemDosLados(lados);
   const venda = textoMargem(margem.venda);
   const compra = textoMargem(margem.compra);
   const notas: string[] = [];
@@ -269,7 +295,7 @@ function montarEstimado(
     origem,
     estimativa: origem === "estimativa",
     dataFonte: soAngo ? (carta?.dataFonte ?? null) : dataOficial,
-    moedas: { USD: publicar(usd), EUR: publicar(eur) },
+    moedas: { USD: publicar(lados.USD), EUR: publicar(lados.EUR), ZAR: publicar(lados.ZAR) },
     desactualizado: false,
     notas,
   };
@@ -357,12 +383,14 @@ function publicar(l: LadoMontado): MercadoSnapshot["moedas"]["USD"] {
   return { compra: l.compra, venda: l.venda, anterior: l.anterior };
 }
 
-function temValor(usd: LadoMontado, eur: LadoMontado): boolean {
-  return [usd, eur].some((l) => l.compra != null || l.venda != null);
+function temValor(lados: Record<MoedaCodigo, LadoMontado>): boolean {
+  return MOEDAS.some((codigo) => lados[codigo].compra != null || lados[codigo].venda != null);
 }
 
-function origemDosLados(usd: LadoMontado, eur: LadoMontado): OrigemTaxa {
-  const presentes = [usd.de.compra, usd.de.venda, eur.de.compra, eur.de.venda].filter((x): x is OrigemTaxa => x != null);
+function origemDosLados(lados: Record<MoedaCodigo, LadoMontado>): OrigemTaxa {
+  const presentes = MOEDAS.flatMap((codigo) => [lados[codigo].de.compra, lados[codigo].de.venda]).filter(
+    (x): x is OrigemTaxa => x != null,
+  );
   if (presentes.length === 0) return "bna";
   return presentes.every((x) => x === presentes[0]) ? presentes[0] : "misto";
 }
@@ -408,6 +436,7 @@ function vazio(id: MercadoId, notas: string[]): MercadoSnapshot {
     moedas: {
       USD: { compra: null, venda: null },
       EUR: { compra: null, venda: null },
+      ZAR: { compra: null, venda: null },
     },
     desactualizado: true,
     notas,
@@ -420,6 +449,7 @@ function copiaDesactualizada(prev: MercadoSnapshot, motivo: string): MercadoSnap
     moedas: {
       USD: { ...prev.moedas.USD },
       EUR: { ...prev.moedas.EUR },
+      ZAR: { ...prev.moedas.ZAR },
     },
     aviso: MERCADO_META[prev.id].aviso,
     desactualizado: true,
@@ -432,14 +462,15 @@ export function impressaoTaxas(snapshot: Snapshot): string {
     snapshot.mercados.map((m) => ({
       id: m.id,
       dataFonte: m.dataFonte,
-      USD: { c: m.moedas.USD.compra, v: m.moedas.USD.venda },
-      EUR: { c: m.moedas.EUR.compra, v: m.moedas.EUR.venda },
+      moedas: Object.fromEntries(
+        MOEDAS.map((codigo) => [codigo, { c: m.moedas[codigo].compra, v: m.moedas[codigo].venda }]),
+      ),
     })),
   );
 }
 
 export function temAlgumValor(snapshot: Snapshot): boolean {
   return snapshot.mercados.some((m) =>
-    [m.moedas.USD, m.moedas.EUR].some((l) => l.compra != null || l.venda != null),
+    MOEDAS.some((codigo) => m.moedas[codigo].compra != null || m.moedas[codigo].venda != null),
   );
 }

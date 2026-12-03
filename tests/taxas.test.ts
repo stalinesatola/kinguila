@@ -25,6 +25,8 @@ function quotesBna(): BnaQuote[] {
     parseBnaResposta(fixture("bna-usd-compra.json")),
     parseBnaResposta(fixture("bna-eur-venda.json")),
     parseBnaResposta(fixture("bna-eur-compra.json")),
+    parseBnaResposta(fixture("bna-zar-venda.json")),
+    parseBnaResposta(fixture("bna-zar-compra.json")),
   ];
 }
 
@@ -54,6 +56,8 @@ describe("BNA", () => {
       ["USD", "G", 913, "2026-12-03"],
       ["EUR", "B", 988.6877, "2026-12-03"],
       ["EUR", "G", 988.6877, "2026-12-03"],
+      ["ZAR", "B", 52.5428, "2026-12-03"],
+      ["ZAR", "G", 52.5428, "2026-12-03"],
     ]);
   });
 
@@ -127,8 +131,12 @@ describe("margens calibradas", () => {
       if (!carta) throw new Error(id);
       for (const moeda of ["USD", "EUR"] as const) {
         for (const lado of ["compra", "venda"] as const) {
-          const base = bna.moedas[moeda][lado];
-          const esperado = carta.moedas[moeda][lado];
+          const baseLado = bna.moedas[moeda];
+          const espLado = carta.moedas[moeda];
+          if (!baseLado || !espLado) throw new Error(`${id} ${moeda}`);
+          const base = baseLado[lado];
+          const esperado = espLado[lado];
+          if (base == null || esperado == null) throw new Error(`${id} ${moeda} ${lado}`);
           const estimado = estimarTaxa(base, spreads.mercados[id][lado], spreads.casasDecimais);
           expect(Math.abs(estimado - esperado), `${id} ${moeda} ${lado}`).toBeLessThanOrEqual(0.001);
         }
@@ -158,6 +166,8 @@ describe("snapshot", () => {
     expect(king.moedas.USD.compra).toBe(1002.474);
     expect(king.moedas.EUR.venda).toBe(1305.068);
     expect(king.moedas.EUR.compra).toBe(1085.579);
+    expect(king.moedas.ZAR.venda).toBe(69.356);
+    expect(king.moedas.ZAR.compra).toBe(57.692);
     expect(king.aviso).toMatch(/informal/);
     expect(king.notas.join(" ")).toMatch(/32%/);
     expect(snap.mercados[2].moedas.EUR.venda).toBe(1018.348);
@@ -274,7 +284,7 @@ describe("histórico", () => {
     const novo = acrescentarHistorico(igual.ficheiro, entradaDe(mudado), "2026-12");
     expect(novo.acrescentado).toBe(true);
     expect(novo.ficheiro.entradas).toHaveLength(2);
-    expect(novo.ficheiro.entradas[1].mercados.kinguila.USD.venda).toBe(1210);
+    expect(novo.ficheiro.entradas[1].mercados.kinguila.moedas.USD.venda).toBe(1210);
   });
 
   it("recusa um ficheiro de outro mês", () => {

@@ -19,6 +19,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run sync:motor
+      - run: git diff --exit-code -- tgcloud/lib/motor.js
       - run: npm run lint
       - run: npm test
       - run: npm run build

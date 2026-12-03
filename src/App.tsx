@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 
-import { AVISO_LEGAL, isSnapshot, type MercadoId, type Snapshot } from "../shared/tipos";
+import { AVISO_LEGAL, type MercadoId, type Snapshot } from "../shared/tipos";
+import { carregarTaxas, type ViaTaxas } from "./carregar";
 import { Conversor } from "./components/Conversor";
 import { MercadoCard } from "./components/MercadoCard";
 import { formatQuando } from "./format";
-import { abrirLigacao, hapticToque, initTelegram, webApp } from "./telegram";
+import { abrirLigacao, chamarTaxas, hapticToque, initTelegram, webApp } from "./telegram";
 
 type Ecra = "taxas" | "conversor";
 
@@ -15,6 +16,7 @@ export function App() {
   const [tentativa, setTentativa] = useState(0);
   const [ecra, setEcra] = useState<Ecra>("taxas");
   const [mercadoId, setMercadoId] = useState<MercadoId>("bna");
+  const [via, setVia] = useState<ViaTaxas | null>(null);
 
   useEffect(() => {
     initTelegram();
@@ -39,15 +41,12 @@ export function App() {
   useEffect(() => {
     const ctrl = new AbortController();
     setACarregar(true);
-    fetch(`${import.meta.env.BASE_URL}data/taxas.json`, {
-      cache: "no-cache",
-      signal: ctrl.signal,
-    })
-      .then(async (resposta) => {
-        if (!resposta.ok) throw new Error("http");
-        const json: unknown = await resposta.json();
-        if (!isSnapshot(json)) throw new Error("formato");
-        setSnapshot(json);
+    const chamar = webApp()?.Serverless?.call ? chamarTaxas : undefined;
+    carregarTaxas({ baseUrl: import.meta.env.BASE_URL, signal: ctrl.signal, chamar })
+      .then(({ snapshot: dados, via: origem }) => {
+        if (ctrl.signal.aborted) return;
+        setSnapshot(dados);
+        setVia(origem);
         setErro(null);
       })
       .catch((error: unknown) => {
@@ -109,7 +108,12 @@ function abrirConversor(id: MercadoId) {
               ? `Actualizado em ${formatQuando(snapshot.actualizadoEm)} (Luanda)`
               : "Taxas de compra e venda"}
           </p>
-          <p className="sub">USD e EUR. A verificação corre de hora a hora, das 06:00 às 21:00.</p>
+          <p className="sub">
+            USD, EUR e ZAR.
+            {via === "telegram"
+              ? " Lidas no Telegram; a cache renova se tiver mais de uma hora."
+              : " Pré-visualização a partir do ficheiro publicado."}
+          </p>
 
           {aviso ? (
             <p className="banner" role="status">

@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "actualizadoEm": "2026-12-03T14:58:23.887Z",
+  "actualizadoEm": "2026-12-03T15:05:44.793Z",
   "fuso": "Africa/Luanda",
   "metodo": "bna",
   "desactualizado": false,
@@ -24,6 +24,10 @@
         "EUR": {
           "compra": 988.6877,
           "venda": 988.6877
+        },
+        "ZAR": {
+          "compra": 52.5428,
+          "venda": 52.5428
         }
       },
       "desactualizado": false,
@@ -47,6 +51,10 @@
         "EUR": {
           "compra": 1085.579,
           "venda": 1305.068
+        },
+        "ZAR": {
+          "compra": 57.692,
+          "venda": 69.356
         }
       },
       "desactualizado": false,
@@ -72,6 +80,10 @@
         "EUR": {
           "compra": 991.654,
           "venda": 1018.348
+        },
+        "ZAR": {
+          "compra": 52.7,
+          "venda": 54.119
         }
       },
       "desactualizado": false,
@@ -97,6 +109,10 @@
         "EUR": {
           "compra": 1024.28,
           "venda": 1206.199
+        },
+        "ZAR": {
+          "compra": 54.434,
+          "venda": 64.102
         }
       },
       "desactualizado": false,

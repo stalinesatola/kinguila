@@ -7,6 +7,8 @@ type BackButton = {
   offClick: (cb: () => void) => void;
 };
 
+type ServerlessErro = { message?: string; type?: string; parameters?: unknown };
+
 type TelegramWebApp = {
   ready: () => void;
   expand: () => void;
@@ -19,6 +21,9 @@ type TelegramWebApp = {
     impactOccurred: (style: "light" | "medium" | "heavy") => void;
   };
   BackButton?: BackButton;
+  Serverless?: {
+    call: (nome: string, entradaOuCallback: object | ((erro: ServerlessErro | null, resultado?: unknown) => void), callback?: (erro: ServerlessErro | null, resultado?: unknown) => void) => void;
+  };
 };
 
 declare global {
@@ -29,6 +34,17 @@ declare global {
 
 export function webApp(): TelegramWebApp | undefined {
   return window.Telegram?.WebApp;
+}
+
+export function chamarTaxas(): Promise<unknown> {
+  const call = webApp()?.Serverless?.call;
+  if (!call) return Promise.reject(new Error("sem-serverless"));
+  return new Promise((resolve, reject) => {
+    call("taxas", (erro, resultado) => {
+      if (erro) reject(erro);
+      else resolve(resultado);
+    });
+  });
 }
 
 function corCss(valor: string): string {

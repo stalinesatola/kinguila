@@ -24,7 +24,7 @@ export function formatKz(value: number | null | undefined): string {
   return `${taxa.format(value)} Kz`;
 }
 
-export function formatResultado(value: number, unidade: "AOA" | "USD" | "EUR"): string {
+export function formatResultado(value: number, unidade: "AOA" | "USD" | "EUR" | "ZAR"): string {
   if (unidade === "AOA") return `${kzInteiro.format(value)} Kz`;
   return `${taxa.format(value)} ${unidade}`;
 }

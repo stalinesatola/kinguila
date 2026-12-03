@@ -2,7 +2,7 @@
 
 Mini App de Telegram com as taxas de câmbio em Angola: **BNA**, **Kinguila** (mercado paralelo), **bancos comerciais** e **casa de câmbio**. Compra e venda de USD e EUR, em português, com um conversor de kwanzas.
 
-O bot é [@kinguilabot](https://t.me/kinguilabot). O site é estático e sai no GitHub Pages. O telemóvel só lê JSON publicado no mesmo domínio; não chama o BNA nem a AngoCâmbio.
+O bot é [@kinguilabot](https://t.me/kinguilabot). Dentro do Telegram o Mini App corre no Telegram Serverless (`https://app<app_id>.tgcloud.ai/`) e pede as taxas ao endpoint `taxas`. Num browser normal lê o JSON do GitHub Pages. O telemóvel nunca chama o BNA nem a AngoCâmbio.
 
 As taxas são **indicativas**. Os cartões de bancos, casa de câmbio e kinguila são estimativas sobre a taxa oficial do BNA. A taxa do kinguila não é uma oferta. O câmbio em Angola faz-se em instituições autorizadas pelo BNA.
 
@@ -37,7 +37,7 @@ O cartão **BNA** usa o REST oficial. Os outros três são `taxa oficial × (1 +
 | Casa de câmbio | BNA + 3,6% na compra e + 22% na venda | valor publicado pela AngoCâmbio |
 | Kinguila | BNA + 9,8% na compra e + 32% na venda | valor publicado pela AngoCâmbio |
 
-As margens estão em `config/spreads.json`, calibradas em **2026-12-02**. Só há USD e EUR: o boletim usado na calibração não traz outras moedas, e não se pedem mais pares ao BNA.
+As margens estão em `config/spreads.json`, calibradas em **2026-12-02** com USD e EUR. O **rand (ZAR)** usa as mesmas margens sobre a taxa oficial do BNA (`moeda=zar`). A AngoCâmbio não publica ZAR nesse boletim, por isso não há reserva para o rand: se o REST do ZAR falhar, o cartão fica sem esse valor (ou com o último que já tínhamos).
 
 ## Como a AngoCâmbio chega aos outros câmbios
 
@@ -52,6 +52,35 @@ No boletim de 2026-12-02 18:00:10, e também na `taxaAnterior` desse boletim, os
 | Kinguila (paralelo) | +9,8% | +32% |
 
 Exemplo: 913 × 1,32 = 1205,16 e 1018,889 × 1,32 = 1344,933. A casa de câmbio em EUR venda fica a 0,001 Kz da conta (1243,044 publicado, 1243,045 com arredondamento half-up a 3 casas). Não é uma média de anúncios soltos: uma média não cai em percentagens redondas dos dois lados, nas duas moedas, no preço actual e no anterior. O browser não aplica a fórmula; o valor já vem gravado. Não dá para ver o job Laravel que escreve estas linhas. Se mudarem as margens, `config/spreads.json` tem de ser recalibrado. O EUR oficial de 3 de Dezembro (988,6877) ainda não estava nesse boletim (lá o BNA em EUR continuava 1018,889, de 2 de Dezembro). Por isso a estimativa feita com o REST oficial acompanha o BNA no próprio dia, e a AngoCâmbio só entra quando esse REST falha.
+
+## Telegram Serverless
+
+O backend do bot e o Mini App vivem em `tgcloud/` e são publicados com a CLI `@tgcloud/cli` (0.2). Essa versão **não tem** o subcomando `tgcloud deploy`. O deploy é `npx tgcloud push`. O script `npm run deploy` gera o motor, faz o build do Vite com `base` `/` e depois faz `push`.
+
+```
+Telegram  -- mensagem -->  handlers/message.js   /start  /taxas  /ajuda
+Mini App  -- Serverless.call('taxas') -->  endpoints/taxas.js
+                                              │
+                                              │  cache SQLite, 60 min
+                                              ▼
+                                         BNA (4 pedidos)
+                                         AngoCâmbio só se o BNA falhar
+```
+
+Não há cron na plataforma. Cada `/taxas` e cada abertura do Mini App renovam o boletim se a última verificação tiver uma hora ou mais. O histórico fica na tabela `historico`, só quando os valores mudam. O workflow horário do GitHub **mantém-se**: alimenta o `data/taxas.json` do Pages, que é a pré-visualização no browser e a reserva se o endpoint do Telegram falhar. Não substitui a cache do bot.
+
+O GitHub Pages também fica. O site do Telegram é servido na raiz do domínio `tgcloud.ai`; o Pages continua em `/kinguila/` para quem abre o projecto fora do Telegram.
+
+### O que configurar
+
+1. No [@BotFather](https://t.me/BotFather): **@kinguilabot → Serverless** e ligar a funcionalidade.
+2. **Serverless → CLI Access → Access token.** É um token `app:…`, diferente do token da API do bot.
+3. No GitHub: **Settings → Secrets and variables → Actions → New repository secret**, nome `TGCLOUD_TOKEN`. Não o ponha no git.
+4. Faça merge e deixe o workflow **Telegram Serverless** correr (ou lance-o à mão). Sem o segredo o workflow termina sem erro e não publica.
+5. O `push` imprime `https://app<app_id>.tgcloud.ai/`. Use esse URL no Menu Button do BotFather (texto `Taxas`). Pode também colá-lo em `tgcloud/lib/publico.js` (`MINI_APP_URL`) para o `/start` mostrar o botão «Abrir Kinguila», e voltar a publicar.
+6. O workflow aplica as tabelas com `npx tgcloud migrate --safe`. Se o comando pedir confirmação, corra `npx tgcloud migrate` uma vez na sua máquina, depois de `npx tgcloud login`.
+
+Sem `TGCLOUD_TOKEN` não dá para fazer `tgcloud run` nem `push` a partir daqui. Os testes locais cobrem a recolha, a cache e os comandos.
 
 ## Correr localmente
 
@@ -69,7 +98,8 @@ npm test          # não chama as fontes
 npm run lint
 npm run build
 npm run preview   # site já construído, em http://localhost:4173
-npm run ingest    # uma passagem real às fontes; escreve data/
+npm run ingest      # uma passagem real às fontes; escreve data/
+npm run sync:motor  # regenera tgcloud/lib/motor.js a partir de shared/
 ```
 
 Fora do Telegram o ecrã usa um tema claro (ou escuro, se o sistema estiver em escuro). Dentro do Telegram usa as cores do cliente, `expand()`, o botão de voltar no conversor e vibração ao mudar de ecrã ou de taxa.

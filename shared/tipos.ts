@@ -1,4 +1,6 @@
-export type MoedaCodigo = "USD" | "EUR";
+export const MOEDAS = ["USD", "EUR", "ZAR"] as const;
+
+export type MoedaCodigo = (typeof MOEDAS)[number];
 
 export type MercadoId = "bna" | "kinguila" | "bancos" | "casas";
 
@@ -120,7 +122,8 @@ export function isSnapshot(v: unknown): v is Snapshot {
       ORIGENS.has(m.origem) &&
       typeof m.estimativa === "boolean" &&
       ladoValido(m.moedas?.USD) &&
-      ladoValido(m.moedas?.EUR)
+      ladoValido(m.moedas?.EUR) &&
+      ladoValido(m.moedas?.ZAR)
     );
   });
 }

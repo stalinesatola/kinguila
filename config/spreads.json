@@ -1,6 +1,6 @@
 {
   "calibradoEm": "2026-12-02",
-  "fonteCalibracao": "Boletim público da AngoCâmbio (todosanunciostaxabnabcccparaleloaprovados) de 2026-12-02 18:00:10, tratado como hora de Africa/Luanda. As margens são iguais em USD e EUR e repetem-se na taxa anterior.",
+  "fonteCalibracao": "Boletim público da AngoCâmbio de 2026-12-02 18:00:10 (Africa/Luanda). As margens são iguais em USD e EUR e repetem-se na taxa anterior. O ZAR usa as mesmas margens: o BNA publica a taxa oficial e a AngoCâmbio não traz rand nesse boletim.",
   "casasDecimais": 3,
   "mercados": {
     "bancos": { "compra": 0.003, "venda": 0.03 },
