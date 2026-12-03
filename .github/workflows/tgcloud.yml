@@ -35,5 +35,8 @@ jobs:
           fi
           npm run sync:motor
           npm run build
+          # Cada runner nasce sem .tgcloud/. O fetch regista a revisão já
+          # publicada; sem isso o push recusa um bot que já tem módulos.
+          npx tgcloud fetch
           npx tgcloud push
           npx tgcloud migrate --safe
