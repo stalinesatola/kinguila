@@ -1,7 +1,8 @@
 {
   "versao": 1,
-  "actualizadoEm": "2026-12-03T14:47:13.672Z",
+  "actualizadoEm": "2026-12-03T14:58:23.887Z",
   "fuso": "Africa/Luanda",
+  "metodo": "bna",
   "desactualizado": false,
   "erros": [],
   "mercados": [
@@ -12,6 +13,8 @@
       "aviso": null,
       "fonte": "Banco Nacional de Angola",
       "fonteUrl": "https://www.bna.ao",
+      "origem": "bna",
+      "estimativa": false,
       "dataFonte": "2026-12-03",
       "moedas": {
         "USD": {
@@ -31,87 +34,75 @@
       "nome": "Kinguila",
       "detalhe": "Mercado paralelo",
       "aviso": "Taxa do mercado informal, apenas para informação. Não é uma oferta de câmbio.",
-      "fonte": "AngoCâmbio",
-      "fonteUrl": "https://angocambio.ao",
-      "dataFonte": "2026-12-02T18:00:10+01:00",
+      "fonte": "Estimativa com base no BNA",
+      "fonteUrl": "https://www.bna.ao",
+      "origem": "estimativa",
+      "estimativa": true,
+      "dataFonte": "2026-12-03",
       "moedas": {
         "USD": {
           "compra": 1002.474,
-          "venda": 1205.16,
-          "anterior": {
-            "compra": 1002.474,
-            "venda": 1205.16
-          }
+          "venda": 1205.16
         },
         "EUR": {
-          "compra": 1118.74,
-          "venda": 1344.933,
-          "anterior": {
-            "compra": 1126.233,
-            "venda": 1353.942
-          }
+          "compra": 1085.579,
+          "venda": 1305.068
         }
       },
       "desactualizado": false,
-      "notas": []
+      "notas": [
+        "Estimativa com base no BNA: venda +32% e compra +9,8%. Calibrada em 2026-12-02."
+      ]
     },
     {
       "id": "bancos",
       "nome": "Bancos comerciais",
       "detalhe": "Taxas anunciadas",
       "aviso": null,
-      "fonte": "AngoCâmbio",
-      "fonteUrl": "https://angocambio.ao",
-      "dataFonte": "2026-12-02T18:00:10+01:00",
+      "fonte": "Estimativa com base no BNA",
+      "fonteUrl": "https://www.bna.ao",
+      "origem": "estimativa",
+      "estimativa": true,
+      "dataFonte": "2026-12-03",
       "moedas": {
         "USD": {
           "compra": 915.739,
-          "venda": 940.39,
-          "anterior": {
-            "compra": 915.739,
-            "venda": 940.39
-          }
+          "venda": 940.39
         },
         "EUR": {
-          "compra": 1021.946,
-          "venda": 1049.456,
-          "anterior": {
-            "compra": 1028.791,
-            "venda": 1056.485
-          }
+          "compra": 991.654,
+          "venda": 1018.348
         }
       },
       "desactualizado": false,
-      "notas": []
+      "notas": [
+        "Estimativa com base no BNA: venda +3% e compra +0,3%. Calibrada em 2026-12-02."
+      ]
     },
     {
       "id": "casas",
       "nome": "Casa de câmbio",
       "detalhe": "Casas de câmbio",
       "aviso": null,
-      "fonte": "AngoCâmbio",
-      "fonteUrl": "https://angocambio.ao",
-      "dataFonte": "2026-12-02T18:00:10+01:00",
+      "fonte": "Estimativa com base no BNA",
+      "fonteUrl": "https://www.bna.ao",
+      "origem": "estimativa",
+      "estimativa": true,
+      "dataFonte": "2026-12-03",
       "moedas": {
         "USD": {
           "compra": 945.868,
-          "venda": 1113.86,
-          "anterior": {
-            "compra": 945.868,
-            "venda": 1113.86
-          }
+          "venda": 1113.86
         },
         "EUR": {
-          "compra": 1055.569,
-          "venda": 1243.044,
-          "anterior": {
-            "compra": 1062.639,
-            "venda": 1251.37
-          }
+          "compra": 1024.28,
+          "venda": 1206.199
         }
       },
       "desactualizado": false,
-      "notas": []
+      "notas": [
+        "Estimativa com base no BNA: venda +22% e compra +3,6%. Calibrada em 2026-12-02."
+      ]
     }
   ]
 }

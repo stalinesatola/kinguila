@@ -4,18 +4,19 @@ Mini App de Telegram com as taxas de câmbio em Angola: **BNA**, **Kinguila** (m
 
 O bot é [@kinguilabot](https://t.me/kinguilabot). O site é estático e sai no GitHub Pages. O telemóvel só lê JSON publicado no mesmo domínio; não chama o BNA nem a AngoCâmbio.
 
-As taxas são **indicativas**. A taxa do kinguila é do mercado informal e serve só para informação. O câmbio em Angola faz-se em instituições autorizadas pelo BNA.
+As taxas são **indicativas**. Os cartões de bancos, casa de câmbio e kinguila são estimativas sobre a taxa oficial do BNA. A taxa do kinguila não é uma oferta. O câmbio em Angola faz-se em instituições autorizadas pelo BNA.
 
 ## Arquitectura
 
 ```
 Actions (hora a hora, 06:00–21:00 Africa/Luanda, ou manual)
         │
-        │  1 pedido à AngoCâmbio
         │  4 pedidos sequenciais ao BNA (um par de cada vez, sem repetir)
+        │  AngoCâmbio só se o BNA não devolver USD e EUR, compra e venda
         ▼
-data/taxas.json                         último boletim
-data/historico/AAAA-MM.json             só quando os valores mudam
+config/spreads.json                    margens calibradas
+data/taxas.json                        último boletim
+data/historico/AAAA-MM.json            só quando os valores mudam
         │
         │  commit na main + publicação Pages no mesmo workflow
         ▼
@@ -27,15 +28,30 @@ https://stalinesatola.github.io/kinguila/
 
 Não há servidor, base de dados, webhook nem Vercel. O `GITHUB_TOKEN` que faz o commit **não** volta a disparar o workflow de Pages. Por isso a ingestão publica o site ela própria. Um push humano (merge na `main`) publica pelo workflow `GitHub Pages`.
 
-O cartão **BNA** usa o REST oficial. Se esse REST falhar, o cartão fica com a taxa BNA que a AngoCâmbio publica. Os outros três cartões vêm só da AngoCâmbio. Se uma fonte falhar e já houver um boletim, mantém-se o valor anterior e o cartão fica marcado como desactualizado.
+O cartão **BNA** usa o REST oficial. Os outros três são `taxa oficial × (1 + margem)`, arredondados a 3 casas, com o rótulo «Estimativa com base no BNA». Se o BNA falhar, o cartão BNA fica com a `taxaBNA` da AngoCâmbio e os outros três ficam com os valores que ela publicou, com a fonte marcada no JSON (`origem`) e no ecrã. Se as duas falharem e já houver boletim, mantém-se o último valor e o cartão fica desactualizado.
 
-| Cartão | Fonte |
-|---|---|
-| BNA | `https://www.bna.ao/service/rest/taxas/get/taxa/referencia` (`tipocambio=b` venda, `g` compra) |
-| Kinguila, bancos, casa de câmbio | `https://backend.rokesanteiro.com/api/todosanunciostaxabnabcccparaleloaprovados?include=true` |
-| Reserva do cartão BNA | `taxaBNA` dessa mesma resposta |
+| Cartão | Quando o BNA responde | Quando o BNA falha |
+|---|---|---|
+| BNA | REST oficial (`tipocambio=b` venda, `g` compra) | `taxaBNA` da AngoCâmbio |
+| Bancos comerciais | BNA + 0,3% na compra e + 3% na venda | valor publicado pela AngoCâmbio |
+| Casa de câmbio | BNA + 3,6% na compra e + 22% na venda | valor publicado pela AngoCâmbio |
+| Kinguila | BNA + 9,8% na compra e + 32% na venda | valor publicado pela AngoCâmbio |
 
-O endpoint da AngoCâmbio só traz USD e EUR. Não pedimos mais moedas ao BNA para não multiplicar chamadas.
+As margens estão em `config/spreads.json`, calibradas em **2026-12-02**. Só há USD e EUR: o boletim usado na calibração não traz outras moedas, e não se pedem mais pares ao BNA.
+
+## Como a AngoCâmbio chega aos outros câmbios
+
+O site é uma SPA Angular. O módulo da página inicial (`PesquisarCambioModule`, chunk `4-es2015`) não faz contas: pede `GET /api/todosanunciostaxabnabcccparaleloaprovados?include=true` e mostra o campo `preco` de cada anúncio. As instituições activas são quatro categorias (`BNA`, `Banco Comercial`, `Casa de Câmbio`, `Câmbio Paralelo`), não uma lista de bancos. O gráfico (`/api/taxaCambiobna_bc_cc_cp_grafico`) e o endpoint do paralelo mais baixo exigem sessão; a resposta pública é uma página de erro do Laravel.
+
+No boletim de 2026-12-02 18:00:10, e também na `taxaAnterior` desse boletim, os três cartões são uma margem fixa sobre o BNA **que a AngoCâmbio guardou**, igual em USD e EUR:
+
+| Cartão | Compra | Venda |
+|---|---:|---:|
+| Bancos comerciais | +0,3% | +3% |
+| Casa de câmbio | +3,6% | +22% |
+| Kinguila (paralelo) | +9,8% | +32% |
+
+Exemplo: 913 × 1,32 = 1205,16 e 1018,889 × 1,32 = 1344,933. A casa de câmbio em EUR venda fica a 0,001 Kz da conta (1243,044 publicado, 1243,045 com arredondamento half-up a 3 casas). Não é uma média de anúncios soltos: uma média não cai em percentagens redondas dos dois lados, nas duas moedas, no preço actual e no anterior. O browser não aplica a fórmula; o valor já vem gravado. Não dá para ver o job Laravel que escreve estas linhas. Se mudarem as margens, `config/spreads.json` tem de ser recalibrado. O EUR oficial de 3 de Dezembro (988,6877) ainda não estava nesse boletim (lá o BNA em EUR continuava 1018,889, de 2 de Dezembro). Por isso a estimativa feita com o REST oficial acompanha o BNA no próprio dia, e a AngoCâmbio só entra quando esse REST falha.
 
 ## Correr localmente
 
@@ -102,7 +118,7 @@ A API da AngoCâmbio não é documentada. Convém pedir autorização de uso inf
 
 ## Aviso mostrado na app
 
-> As taxas são indicativas e podem estar desactualizadas. A taxa do BNA é a de referência oficial. As taxas de bancos comerciais, casas de câmbio e kinguila são recolhidas a partir de fontes públicas e não constituem oferta de transacção. Em Angola, o câmbio deve ser feito apenas em instituições autorizadas pelo BNA. A comercialização de moeda por entidades não credenciadas é ilegal. Fontes: Banco Nacional de Angola (bna.ao) e AngoCâmbio (angocambio.ao).
+> As taxas são indicativas e podem estar desactualizadas. A taxa do BNA é a de referência oficial. As taxas de bancos comerciais, casas de câmbio e kinguila são, em primeiro lugar, estimativas calculadas sobre essa taxa, com margens fixas calibradas em 2 de Dezembro de 2026 a partir do boletim público da AngoCâmbio. Se o BNA não responder, mostram-se os valores publicados pela AngoCâmbio e a fonte fica indicada. Não constituem oferta de transacção. Em Angola, o câmbio deve ser feito apenas em instituições autorizadas pelo BNA. A comercialização de moeda por entidades não credenciadas é ilegal.
 
 ## Testes
 

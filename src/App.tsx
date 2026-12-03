@@ -65,11 +65,29 @@ export function App() {
     return () => ctrl.abort();
   }, [tentativa]);
 
-  function abrirConversor(id: MercadoId) {
+  function avisoActualizacao(snapshot: Snapshot): string | null {
+  if (snapshot.mercados.some((m) => m.desactualizado)) {
+    return "Não foi possível actualizar. A mostrar o último valor guardado.";
+  }
+  if (snapshot.metodo === "angocambio" || snapshot.metodo === "misto") {
+    const detalhe = snapshot.erros
+      .map((e) => `${e.fonte === "bna" ? "BNA" : "AngoCâmbio"}: ${e.mensagem}`)
+      .join(" ");
+    return `Parte da leitura oficial falhou. ${detalhe} Onde o BNA não respondeu, a fonte indicada é a AngoCâmbio.`.replace(
+      /\s+/g,
+      " ",
+    );
+  }
+  return null;
+}
+
+function abrirConversor(id: MercadoId) {
     setMercadoId(id);
     setEcra("conversor");
     hapticToque();
   }
+
+  const aviso = snapshot ? avisoActualizacao(snapshot) : null;
 
   return (
     <main className="pagina">
@@ -93,13 +111,9 @@ export function App() {
           </p>
           <p className="sub">USD e EUR. A verificação corre de hora a hora, das 06:00 às 21:00.</p>
 
-          {snapshot && (snapshot.desactualizado || snapshot.erros.length > 0) ? (
+          {aviso ? (
             <p className="banner" role="status">
-              Não foi possível actualizar todas as fontes.
-              {snapshot.erros.length > 0
-                ? ` ${snapshot.erros.map((e) => `${e.fonte === "bna" ? "BNA" : "AngoCâmbio"}: ${e.mensagem}`).join(" ")}`
-                : ""}{" "}
-              Onde a leitura falhou, mantém-se o último valor.
+              {aviso}
             </p>
           ) : null}
 

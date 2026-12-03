@@ -215,6 +215,14 @@ button, input { font: inherit; color: inherit; }
 
 .meta a, .aviso-legal a { color: var(--link); }
 
+.selos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+  max-width: 58%;
+}
+
 .chip {
   flex: none;
   border: 1px solid var(--danger);
@@ -224,6 +232,15 @@ button, input { font: inherit; color: inherit; }
   font-size: 0.68rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+.chip.estimativa,
+.chip.fallback {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.72rem;
+  border-color: var(--accent-kinguila);
+  color: var(--link);
 }
 
 .botao {

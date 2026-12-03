@@ -1,3 +1,4 @@
+import { estimarTaxa, textoMargem, type MercadoEstimado, type Spreads } from "./spreads";
 import {
   FONTE_ANGO,
   FONTE_BNA,
@@ -8,6 +9,7 @@ import {
   type MercadoId,
   type MercadoSnapshot,
   type MoedaCodigo,
+  type OrigemTaxa,
   type Snapshot,
 } from "./tipos";
 import { normalizarDataAngo, parseNumeroObrigatorio, parseNumeroOpcional } from "./numeros";
@@ -144,7 +146,9 @@ export function montarSnapshot(input: {
   now: Date;
   anterior: Snapshot | null;
   bna: FonteBna;
-  ango: FonteAngo;
+  /** Null quando o BNA veio completo e a AngoCâmbio não foi consultada. */
+  ango: FonteAngo | null;
+  spreads: Spreads;
 }): Snapshot {
   const erros: ErroFonte[] = [];
   if (!input.bna.ok) erros.push({ fonte: "bna", mensagem: input.bna.mensagem });
@@ -153,23 +157,26 @@ export function montarSnapshot(input: {
     erros.push({ fonte: "bna", mensagem: input.bna.avisos.join("; ") });
   }
 
-  if (!input.ango.ok) erros.push({ fonte: "angocambio", mensagem: input.ango.mensagem });
-  else if (input.ango.avisos.length > 0) {
+  if (input.ango && !input.ango.ok) erros.push({ fonte: "angocambio", mensagem: input.ango.mensagem });
+  else if (input.ango?.ok && input.ango.avisos.length > 0) {
     erros.push({ fonte: "angocambio", mensagem: input.ango.avisos.join("; ") });
   }
 
-  const angoCartas = input.ango.ok ? input.ango.cartas : {};
+  const quotes = input.bna.ok ? input.bna.quotes : [];
+  const cartas = input.ango?.ok ? input.ango.cartas : {};
+  const dataOficial = dataMaisRecente(quotes);
   const mercados = ORDEM_MERCADOS.map((id) => {
     if (id === "bna") {
-      return mercadoBna(input.bna, angoCartas.bna, mercadoAnterior(input.anterior, "bna"));
+      return montarBna(quotes, cartas.bna, dataOficial, mercadoAnterior(input.anterior, id));
     }
-    return mercadoAngo(id, input.ango, mercadoAnterior(input.anterior, id));
+    return montarEstimado(id, quotes, cartas[id], dataOficial, input.spreads, mercadoAnterior(input.anterior, id));
   });
 
   return {
     versao: 1,
     actualizadoEm: input.now.toISOString(),
     fuso: "Africa/Luanda",
+    metodo: metodoDe(mercados),
     desactualizado: erros.length > 0 || mercados.some((m) => m.desactualizado),
     erros,
     mercados,
@@ -180,138 +187,223 @@ function mercadoAnterior(anterior: Snapshot | null, id: MercadoId): MercadoSnaps
   return anterior?.mercados.find((m) => m.id === id);
 }
 
-function mercadoBna(
-  bna: FonteBna,
+type LadoMontado = {
+  compra: number | null;
+  venda: number | null;
+  anterior?: Lado;
+  de: { compra: OrigemTaxa | null; venda: OrigemTaxa | null };
+};
+
+function montarBna(
+  quotes: BnaQuote[],
   fallback: AngoCarta | undefined,
+  dataOficial: string | null,
   anterior: MercadoSnapshot | undefined,
 ): MercadoSnapshot {
-  const quotes = bna.ok ? bna.quotes : [];
-  const usd = escolherLado("USD", quotes, fallback);
-  const eur = escolherLado("EUR", quotes, fallback);
-  const origens = new Set([...usd.origens, ...eur.origens]);
-  const temValor = [usd, eur].some((l) => l.compra != null || l.venda != null);
-
-  if (!temValor) {
+  const usd = ladoOficial("USD", quotes, fallback, anterior);
+  const eur = ladoOficial("EUR", quotes, fallback, anterior);
+  if (!temValor(usd, eur)) {
     if (anterior) {
       return copiaDesactualizada(anterior, "A mostrar o último valor do BNA; as fontes falharam nesta actualização.");
     }
     return vazio("bna", ["Sem leitura do BNA nem da taxa BNA da AngoCâmbio."]);
   }
 
-  const datas = quotes.map((q) => q.data).filter((d): d is string => Boolean(d));
-  const dataOficial = datas.sort().at(-1) ?? null;
-  const soFallback = origens.has("ango") && !origens.has("bna");
-  const misto = origens.has("bna") && origens.has("ango");
+  const origem = origemDosLados(usd, eur);
+  const soAngo = origem === "angocambio";
   const notas: string[] = [];
-  if (soFallback) {
+  if (soAngo) {
     notas.push("REST oficial do BNA indisponível nesta actualização. A mostrar a taxa BNA publicada pela AngoCâmbio.");
-  } else if (misto) {
-    notas.push("A data é a do REST oficial do BNA. Valores em falta foram preenchidos com a taxa BNA da AngoCâmbio.");
+  } else if (origem === "misto") {
+    notas.push("Parte dos valores é a taxa BNA publicada pela AngoCâmbio, porque o REST oficial não devolveu todos os pares.");
   }
 
   return {
-    ...baseMercado("bna"),
-    fonte: soFallback ? "AngoCâmbio (taxa BNA)" : FONTE_BNA.nome,
-    fonteUrl: soFallback ? FONTE_ANGO.url : FONTE_BNA.url,
-    dataFonte: soFallback ? (fallback?.dataFonte ?? null) : dataOficial,
-    moedas: {
-      USD: ladoPublico(usd),
-      EUR: ladoPublico(eur),
-    },
+    ...baseMercado("bna", soAngo ? "AngoCâmbio (taxa BNA)" : FONTE_BNA.nome, soAngo ? FONTE_ANGO.url : FONTE_BNA.url),
+    origem,
+    estimativa: false,
+    dataFonte: soAngo ? (fallback?.dataFonte ?? null) : dataOficial,
+    moedas: { USD: publicar(usd), EUR: publicar(eur) },
     desactualizado: false,
     notas,
   };
 }
 
-function escolherLado(moeda: MoedaCodigo, quotes: BnaQuote[], fallback: AngoCarta | undefined) {
-  const oficialVenda = quotes.find((q) => q.moeda === moeda && q.tipo === "B");
-  const oficialCompra = quotes.find((q) => q.moeda === moeda && q.tipo === "G");
-  const fb = fallback?.moedas[moeda];
-  const origens = new Set<"bna" | "ango">();
-  let venda: number | null = null;
-  let compra: number | null = null;
-  if (oficialVenda) {
-    venda = oficialVenda.taxa;
-    origens.add("bna");
-  } else if (fb) {
-    venda = fb.venda;
-    origens.add("ango");
-  }
-  if (oficialCompra) {
-    compra = oficialCompra.taxa;
-    origens.add("bna");
-  } else if (fb) {
-    compra = fb.compra;
-    origens.add("ango");
-  }
-  const anterior =
-    !oficialVenda && !oficialCompra && fb
-      ? { compra: fb.anteriorCompra, venda: fb.anteriorVenda }
-      : undefined;
-  return { compra, venda, origens, anterior };
-}
-
-function ladoPublico(l: { compra: number | null; venda: number | null; anterior?: Lado }): MercadoSnapshot["moedas"]["USD"] {
-  if (!l.anterior || (l.anterior.compra == null && l.anterior.venda == null)) {
-    return { compra: l.compra, venda: l.venda };
-  }
-  return { compra: l.compra, venda: l.venda, anterior: l.anterior };
-}
-
-function mercadoAngo(
-  id: Exclude<MercadoId, "bna">,
-  ango: FonteAngo,
+function montarEstimado(
+  id: MercadoEstimado,
+  quotes: BnaQuote[],
+  carta: AngoCarta | undefined,
+  dataOficial: string | null,
+  spreads: Spreads,
   anterior: MercadoSnapshot | undefined,
 ): MercadoSnapshot {
-  if (ango.ok && ango.cartas[id]) return mercadoDeAngo(ango.cartas[id]);
-  const motivo = ango.ok
-    ? "A mostrar o último valor; este cartão não veio na resposta da AngoCâmbio."
-    : "A mostrar o último valor; a AngoCâmbio falhou nesta actualização.";
-  if (anterior) return copiaDesactualizada(anterior, motivo);
-  return vazio(id, [ango.ok ? "Cartão em falta na AngoCâmbio." : "AngoCâmbio indisponível e sem valor anterior."]);
-}
+  const margem = spreads.mercados[id];
+  const usd = ladoEstimado("USD", quotes, carta, margem, spreads.casasDecimais, anterior);
+  const eur = ladoEstimado("EUR", quotes, carta, margem, spreads.casasDecimais, anterior);
+  if (!temValor(usd, eur)) {
+    if (anterior) {
+      return copiaDesactualizada(anterior, "A mostrar o último valor; o BNA e a AngoCâmbio falharam nesta actualização.");
+    }
+    return vazio(id, ["Sem taxa oficial do BNA nem valor da AngoCâmbio."]);
+  }
 
-function mercadoDeAngo(carta: AngoCarta): MercadoSnapshot {
+  const origem = origemDosLados(usd, eur);
+  const venda = textoMargem(margem.venda);
+  const compra = textoMargem(margem.compra);
+  const notas: string[] = [];
+  if (origem === "estimativa") {
+    notas.push(
+      `Estimativa com base no BNA: venda +${venda} e compra +${compra}. Calibrada em ${spreads.calibradoEm}.`,
+    );
+  } else if (origem === "angocambio") {
+    notas.push("REST oficial do BNA indisponível. A mostrar o valor publicado pela AngoCâmbio, não a estimativa.");
+  } else {
+    notas.push(
+      `Onde há taxa oficial, a estimativa usa venda +${venda} e compra +${compra} (calibrada em ${spreads.calibradoEm}). Onde faltou, usa-se a AngoCâmbio.`,
+    );
+  }
+
+  const soAngo = origem === "angocambio";
   return {
-    ...baseMercado(carta.id),
-    fonte: FONTE_ANGO.nome,
-    fonteUrl: FONTE_ANGO.url,
-    dataFonte: carta.dataFonte,
-    moedas: {
-      USD: ladoDeAngo(carta.moedas.USD),
-      EUR: ladoDeAngo(carta.moedas.EUR),
-    },
+    ...baseMercado(id, soAngo ? FONTE_ANGO.nome : "Estimativa com base no BNA", soAngo ? FONTE_ANGO.url : FONTE_BNA.url),
+    origem,
+    estimativa: origem === "estimativa",
+    dataFonte: soAngo ? (carta?.dataFonte ?? null) : dataOficial,
+    moedas: { USD: publicar(usd), EUR: publicar(eur) },
     desactualizado: false,
-    notas: [],
+    notas,
   };
 }
 
-function ladoDeAngo(l: AngoLado): MercadoSnapshot["moedas"]["USD"] {
-  const anterior =
-    l.anteriorCompra == null && l.anteriorVenda == null
-      ? undefined
-      : { compra: l.anteriorCompra, venda: l.anteriorVenda };
-  return anterior
-    ? { compra: l.compra, venda: l.venda, anterior }
-    : { compra: l.compra, venda: l.venda };
+function ladoOficial(
+  moeda: MoedaCodigo,
+  quotes: BnaQuote[],
+  fallback: AngoCarta | undefined,
+  anterior: MercadoSnapshot | undefined,
+): LadoMontado {
+  const vendaQ = quotes.find((q) => q.moeda === moeda && q.tipo === "B");
+  const compraQ = quotes.find((q) => q.moeda === moeda && q.tipo === "G");
+  const fb = fallback?.moedas[moeda];
+  const venda = vendaQ ? vendaQ.taxa : fb ? fb.venda : null;
+  const compra = compraQ ? compraQ.taxa : fb ? fb.compra : null;
+  const anteriorAngo =
+    fb && (!vendaQ || !compraQ)
+      ? {
+          compra: compraQ ? null : fb.anteriorCompra,
+          venda: vendaQ ? null : fb.anteriorVenda,
+        }
+      : undefined;
+  return fecharLado(
+    compra,
+    venda,
+    { compra: compraQ ? "bna" : fb && compra != null ? "angocambio" : null, venda: vendaQ ? "bna" : fb && venda != null ? "angocambio" : null },
+    anterior?.moedas[moeda],
+    anteriorAngo,
+  );
 }
 
-function baseMercado(id: MercadoId): Pick<MercadoSnapshot, "id" | "nome" | "detalhe" | "aviso" | "fonte" | "fonteUrl"> {
+function ladoEstimado(
+  moeda: MoedaCodigo,
+  quotes: BnaQuote[],
+  carta: AngoCarta | undefined,
+  margem: { compra: number; venda: number },
+  casas: number,
+  anterior: MercadoSnapshot | undefined,
+): LadoMontado {
+  const vendaQ = quotes.find((q) => q.moeda === moeda && q.tipo === "B");
+  const compraQ = quotes.find((q) => q.moeda === moeda && q.tipo === "G");
+  const fb = carta?.moedas[moeda];
+  const venda = vendaQ ? estimarTaxa(vendaQ.taxa, margem.venda, casas) : fb ? fb.venda : null;
+  const compra = compraQ ? estimarTaxa(compraQ.taxa, margem.compra, casas) : fb ? fb.compra : null;
+  const anteriorAngo = fb
+    ? {
+        compra: compraQ ? null : fb.anteriorCompra,
+        venda: vendaQ ? null : fb.anteriorVenda,
+      }
+    : undefined;
+  return fecharLado(
+    compra,
+    venda,
+    {
+      compra: compraQ ? "estimativa" : fb && compra != null ? "angocambio" : null,
+      venda: vendaQ ? "estimativa" : fb && venda != null ? "angocambio" : null,
+    },
+    anterior?.moedas[moeda],
+    anteriorAngo,
+  );
+}
+
+function fecharLado(
+  compra: number | null,
+  venda: number | null,
+  de: LadoMontado["de"],
+  previo: Lado | undefined,
+  ango: Lado | undefined,
+): LadoMontado {
+  const atual = { compra, venda };
+  return { ...atual, de, anterior: escolherAnterior(previo, ango, atual) };
+}
+
+function escolherAnterior(previo: Lado | undefined, ango: Lado | undefined, atual: Lado): Lado | undefined {
+  const compra = previo?.compra ?? ango?.compra ?? null;
+  const venda = previo?.venda ?? ango?.venda ?? null;
+  if (compra == null && venda == null) return undefined;
+  if (compra === atual.compra && venda === atual.venda) return undefined;
+  return { compra, venda };
+}
+
+function publicar(l: LadoMontado): MercadoSnapshot["moedas"]["USD"] {
+  if (!l.anterior) return { compra: l.compra, venda: l.venda };
+  return { compra: l.compra, venda: l.venda, anterior: l.anterior };
+}
+
+function temValor(usd: LadoMontado, eur: LadoMontado): boolean {
+  return [usd, eur].some((l) => l.compra != null || l.venda != null);
+}
+
+function origemDosLados(usd: LadoMontado, eur: LadoMontado): OrigemTaxa {
+  const presentes = [usd.de.compra, usd.de.venda, eur.de.compra, eur.de.venda].filter((x): x is OrigemTaxa => x != null);
+  if (presentes.length === 0) return "bna";
+  return presentes.every((x) => x === presentes[0]) ? presentes[0] : "misto";
+}
+
+function dataMaisRecente(quotes: BnaQuote[]): string | null {
+  const datas = quotes.map((q) => q.data).filter((d): d is string => Boolean(d));
+  return datas.sort().at(-1) ?? null;
+}
+
+function metodoDe(mercados: MercadoSnapshot[]): Snapshot["metodo"] {
+  if (mercados.every((m) => m.desactualizado)) return "cache";
+  const origens = mercados.filter((m) => !m.desactualizado).map((m) => m.origem);
+  const usouAngo = origens.some((o) => o === "angocambio" || o === "misto");
+  const usouOficial = origens.some((o) => o === "bna" || o === "estimativa" || o === "misto");
+  if (usouAngo && usouOficial) return "misto";
+  if (usouAngo) return "angocambio";
+  return "bna";
+}
+
+function baseMercado(
+  id: MercadoId,
+  fonte: string,
+  fonteUrl: string,
+): Pick<MercadoSnapshot, "id" | "nome" | "detalhe" | "aviso" | "fonte" | "fonteUrl"> {
   const meta = MERCADO_META[id];
-  const fonte = id === "bna" ? FONTE_BNA : FONTE_ANGO;
   return {
     id,
     nome: meta.nome,
     detalhe: meta.detalhe,
     aviso: meta.aviso,
-    fonte: fonte.nome,
-    fonteUrl: fonte.url,
+    fonte,
+    fonteUrl,
   };
 }
 
 function vazio(id: MercadoId, notas: string[]): MercadoSnapshot {
+  const oficial = id === "bna";
   return {
-    ...baseMercado(id),
+    ...baseMercado(id, oficial ? FONTE_BNA.nome : "Estimativa com base no BNA", FONTE_BNA.url),
+    origem: oficial ? "bna" : "estimativa",
+    estimativa: !oficial,
     dataFonte: null,
     moedas: {
       USD: { compra: null, venda: null },

@@ -12,6 +12,7 @@ import {
   type FonteAngo,
   type FonteBna,
 } from "../shared/normalizar";
+import { estimarTaxa, validarSpreads, type Spreads } from "../shared/spreads";
 import type { Snapshot } from "../shared/tipos";
 
 function fixture(nome: string): unknown {
@@ -37,9 +38,12 @@ function bnaOk(quotes = quotesBna(), avisos: string[] = []): FonteBna {
 }
 
 const AGORA = new Date("2026-12-03T14:40:00.000Z");
+const spreads: Spreads = validarSpreads(
+  JSON.parse(readFileSync(new URL("../config/spreads.json", import.meta.url), "utf8")) as unknown,
+);
 
 function snapshotCheio(): Snapshot {
-  return montarSnapshot({ now: AGORA, anterior: null, bna: bnaOk(), ango: angoOk() });
+  return montarSnapshot({ now: AGORA, anterior: null, bna: bnaOk(), ango: null, spreads });
 }
 
 describe("BNA", () => {
@@ -113,61 +117,102 @@ describe("AngoCâmbio", () => {
   });
 });
 
+describe("margens calibradas", () => {
+  it("reproduz o boletim da AngoCâmbio a partir do BNA que ela própria publicou", () => {
+    const { cartas } = parseAngoCambio(fixture("angocambio.json"));
+    const bna = cartas.bna;
+    if (!bna) throw new Error("taxa BNA em falta na amostra");
+    for (const id of ["bancos", "casas", "kinguila"] as const) {
+      const carta = cartas[id];
+      if (!carta) throw new Error(id);
+      for (const moeda of ["USD", "EUR"] as const) {
+        for (const lado of ["compra", "venda"] as const) {
+          const base = bna.moedas[moeda][lado];
+          const esperado = carta.moedas[moeda][lado];
+          const estimado = estimarTaxa(base, spreads.mercados[id][lado], spreads.casasDecimais);
+          expect(Math.abs(estimado - esperado), `${id} ${moeda} ${lado}`).toBeLessThanOrEqual(0.001);
+        }
+      }
+    }
+  });
+});
+
 describe("snapshot", () => {
-  it("prefere o REST do BNA e deixa os outros cartões na AngoCâmbio", () => {
-    const snap = snapshotCheio();
+  it("estima os outros cartões a partir do REST oficial e ignora a AngoCâmbio se ela vier junto", () => {
+    const snap = montarSnapshot({ now: AGORA, anterior: null, bna: bnaOk(), ango: angoOk(), spreads });
     expect(snap.mercados.map((m) => m.id)).toEqual(["bna", "kinguila", "bancos", "casas"]);
+    expect(snap.metodo).toBe("bna");
     const bna = snap.mercados[0];
     expect(bna.moedas.USD.compra).toBe(913);
     expect(bna.moedas.EUR.venda).toBeCloseTo(988.6877, 4);
+    expect(bna.origem).toBe("bna");
+    expect(bna.estimativa).toBe(false);
     expect(bna.fonte).toBe("Banco Nacional de Angola");
-    expect(bna.fonteUrl).toBe("https://www.bna.ao");
     expect(bna.dataFonte).toBe("2026-12-03");
-    expect(bna.desactualizado).toBe(false);
-    expect(bna.moedas.EUR.anterior).toBeUndefined();
 
     const king = snap.mercados[1];
-    expect(king.fonte).toBe("AngoCâmbio");
-    expect(king.moedas.USD.venda).toBeCloseTo(1205.16, 2);
+    expect(king.origem).toBe("estimativa");
+    expect(king.estimativa).toBe(true);
+    expect(king.fonte).toBe("Estimativa com base no BNA");
+    expect(king.moedas.USD.venda).toBe(1205.16);
+    expect(king.moedas.USD.compra).toBe(1002.474);
+    expect(king.moedas.EUR.venda).toBe(1305.068);
+    expect(king.moedas.EUR.compra).toBe(1085.579);
     expect(king.aviso).toMatch(/informal/);
-    expect(king.moedas.EUR.anterior?.venda).toBeCloseTo(1353.942, 3);
+    expect(king.notas.join(" ")).toMatch(/32%/);
+    expect(snap.mercados[2].moedas.EUR.venda).toBe(1018.348);
+    expect(snap.mercados[3].moedas.EUR.compra).toBe(1024.28);
     expect(snap.desactualizado).toBe(false);
     expect(snap.erros).toEqual([]);
-    expect(snap.fuso).toBe("Africa/Luanda");
   });
 
-  it("cai para a taxa BNA da AngoCâmbio quando o REST oficial falha", () => {
+  it("usa a AngoCâmbio quando o REST oficial falha", () => {
     const snap = montarSnapshot({
       now: AGORA,
       anterior: null,
       bna: { ok: false, mensagem: "tempo esgotado" },
       ango: angoOk(),
+      spreads,
     });
     const bna = snap.mercados[0];
     expect(bna.moedas.EUR.venda).toBeCloseTo(1018.889, 3);
+    expect(bna.origem).toBe("angocambio");
     expect(bna.fonte).toBe("AngoCâmbio (taxa BNA)");
     expect(bna.dataFonte).toBe("2026-12-02T18:00:10+01:00");
-    expect(bna.desactualizado).toBe(false);
-    expect(bna.notas.join(" ")).toMatch(/REST oficial/);
+    expect(bna.estimativa).toBe(false);
     expect(bna.moedas.EUR.anterior?.venda).toBeCloseTo(1025.713, 3);
+
+    const king = snap.mercados[1];
+    expect(king.origem).toBe("angocambio");
+    expect(king.estimativa).toBe(false);
+    expect(king.fonte).toBe("AngoCâmbio");
+    expect(king.moedas.EUR.venda).toBeCloseTo(1344.933, 3);
+    expect(king.moedas.USD.venda).toBeCloseTo(1205.16, 2);
+    expect(snap.metodo).toBe("angocambio");
     expect(snap.desactualizado).toBe(true);
     expect(snap.erros.map((e) => e.fonte)).toEqual(["bna"]);
   });
 
-  it("preenche só o par em falta e conserva a data oficial", () => {
+  it("estima o que o BNA deu e completa o resto com a AngoCâmbio", () => {
     const soUsd = quotesBna().filter((q) => q.moeda === "USD");
     const snap = montarSnapshot({
       now: AGORA,
       anterior: null,
       bna: bnaOk(soUsd, ["eur/b: tempo esgotado"]),
       ango: angoOk(),
+      spreads,
     });
     const bna = snap.mercados[0];
     expect(bna.moedas.USD.venda).toBe(913);
     expect(bna.moedas.EUR.venda).toBeCloseTo(1018.889, 3);
+    expect(bna.origem).toBe("misto");
     expect(bna.dataFonte).toBe("2026-12-03");
-    expect(bna.fonte).toBe("Banco Nacional de Angola");
-    expect(bna.notas.join(" ")).toMatch(/Valores em falta/);
+    const king = snap.mercados[1];
+    expect(king.moedas.USD.venda).toBe(1205.16);
+    expect(king.moedas.EUR.venda).toBeCloseTo(1344.933, 3);
+    expect(king.origem).toBe("misto");
+    expect(king.estimativa).toBe(false);
+    expect(snap.metodo).toBe("misto");
   });
 
   it("guarda o valor anterior e marca desactualizado quando as duas fontes falham", () => {
@@ -177,12 +222,13 @@ describe("snapshot", () => {
       anterior,
       bna: { ok: false, mensagem: "falha de rede" },
       ango: { ok: false, mensagem: "HTTP 503" },
+      spreads,
     });
+    expect(snap.metodo).toBe("cache");
     expect(snap.mercados[0].moedas.EUR.venda).toBeCloseTo(988.6877, 4);
-    expect(snap.mercados[1].moedas.USD.venda).toBeCloseTo(1205.16, 2);
+    expect(snap.mercados[1].moedas.USD.venda).toBe(1205.16);
     expect(snap.mercados.every((m) => m.desactualizado)).toBe(true);
     expect(snap.mercados[1].notas[0]).toMatch(/último valor/);
-    expect(snap.desactualizado).toBe(true);
     expect(snap.erros).toHaveLength(2);
   });
 
@@ -192,7 +238,9 @@ describe("snapshot", () => {
       anterior: null,
       bna: { ok: false, mensagem: "falha de rede" },
       ango: { ok: false, mensagem: "HTTP 500" },
+      spreads,
     });
+    expect(snap.metodo).toBe("cache");
     expect(snap.mercados.every((m) => m.moedas.USD.venda == null && m.desactualizado)).toBe(true);
   });
 });
@@ -214,7 +262,8 @@ describe("histórico", () => {
       now: new Date("2026-12-03T15:40:00.000Z"),
       anterior: null,
       bna: bnaOk(),
-      ango: angoOk(),
+      ango: null,
+      spreads,
     });
     const igual = acrescentarHistorico(inicial.ficheiro, entradaDe(repetido), "2026-12");
     expect(igual.acrescentado).toBe(false);

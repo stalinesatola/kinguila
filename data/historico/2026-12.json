@@ -49,6 +49,55 @@
           }
         }
       }
+    },
+    {
+      "em": "2026-12-03T14:58:23.887Z",
+      "mercados": {
+        "bna": {
+          "dataFonte": "2026-12-03",
+          "USD": {
+            "compra": 913,
+            "venda": 913
+          },
+          "EUR": {
+            "compra": 988.6877,
+            "venda": 988.6877
+          }
+        },
+        "kinguila": {
+          "dataFonte": "2026-12-03",
+          "USD": {
+            "compra": 1002.474,
+            "venda": 1205.16
+          },
+          "EUR": {
+            "compra": 1085.579,
+            "venda": 1305.068
+          }
+        },
+        "bancos": {
+          "dataFonte": "2026-12-03",
+          "USD": {
+            "compra": 915.739,
+            "venda": 940.39
+          },
+          "EUR": {
+            "compra": 991.654,
+            "venda": 1018.348
+          }
+        },
+        "casas": {
+          "dataFonte": "2026-12-03",
+          "USD": {
+            "compra": 945.868,
+            "venda": 1113.86
+          },
+          "EUR": {
+            "compra": 1024.28,
+            "venda": 1206.199
+          }
+        }
+      }
     }
   ]
 }

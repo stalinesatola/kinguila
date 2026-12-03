@@ -17,7 +17,12 @@ export function MercadoCard({ mercado, onConverter }: Props) {
           <h2>{mercado.nome}</h2>
           <p>{mercado.detalhe}</p>
         </div>
-        {mercado.desactualizado ? <span className="chip">Desactualizado</span> : null}
+        <span className="selos">
+          {mercado.estimativa ? <span className="chip estimativa">Estimativa com base no BNA</span> : null}
+          {mercado.origem === "angocambio" ? <span className="chip fallback">Fonte: AngoCâmbio</span> : null}
+          {mercado.origem === "misto" ? <span className="chip estimativa">Estimativa e AngoCâmbio</span> : null}
+          {mercado.desactualizado ? <span className="chip">Desactualizado</span> : null}
+        </span>
       </header>
 
       {mercado.aviso ? <p className="aviso-cartao">{mercado.aviso}</p> : null}

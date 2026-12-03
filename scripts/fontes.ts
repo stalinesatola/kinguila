@@ -13,8 +13,8 @@ const ANGO_URL =
 
 /**
  * O REST do BNA devolve um par (moeda + compra ou venda) por pedido.
- * Cada corrida faz um pedido à AngoCâmbio e, em seguida, quatro pedidos
- * sequenciais ao BNA, sem repetições.
+ * Cada corrida faz quatro pedidos sequenciais, sem repetições.
+ * A AngoCâmbio só é chamada se o BNA não devolver os quatro pares.
  */
 const PARES_BNA = [
   ["usd", "b"],
