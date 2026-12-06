@@ -21,6 +21,7 @@ export function MercadoCard({ mercado, onConverter }: Props) {
           {mercado.estimativa ? <span className="chip estimativa">Estimativa com base no BNA</span> : null}
           {mercado.origem === "angocambio" ? <span className="chip fallback">Fonte: AngoCâmbio</span> : null}
           {mercado.origem === "misto" ? <span className="chip estimativa">Estimativa e AngoCâmbio</span> : null}
+          {mercado.origem === "unitransfer" ? <span className="chip real">Taxas reais da Unitransfer</span> : null}
           {mercado.desactualizado ? <span className="chip">Desactualizado</span> : null}
         </span>
       </header>

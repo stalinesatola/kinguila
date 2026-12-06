@@ -34,7 +34,7 @@ O cartão **BNA** usa o REST oficial. Os outros são `taxa oficial × (1 + marge
 |---|---|---|
 | BNA | REST oficial (`tipocambio=b` venda, `g` compra) | `taxaBNA` da AngoCâmbio |
 | Bancos comerciais | BNA + 0,3% na compra e + 3% na venda | valor publicado pela AngoCâmbio |
-| Casa de câmbio | BNA + 3,6% na compra e + 22% na venda | valor publicado pela AngoCâmbio |
+| Casa de câmbio | Taxas publicadas pela Unitransfer (compra em `#marquee-buy`, venda em `#marquee-sell`). Se a leitura falhar ou sair do intervalo face ao BNA, volta a estimativa BNA + 3,6% / + 22% | a mesma reserva: Unitransfer, senão a estimativa sobre a taxa BNA da AngoCâmbio |
 | Kinguila | BNA + 9,8% na compra e + 32% na venda | valor publicado pela AngoCâmbio |
 | Digital | Venda: BNA + 38,01% (100 USD a 126 000 Kz em 2026-12-06). Compra estimada pela razão compra/venda do Kinguila (1,098/1,32) | a mesma estimativa sobre a taxa BNA da AngoCâmbio |
 

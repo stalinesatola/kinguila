@@ -286,12 +286,17 @@ button, input { font: inherit; color: inherit; }
 }
 
 .chip.estimativa,
-.chip.fallback {
+.chip.fallback,
+.chip.real {
   text-transform: none;
   letter-spacing: 0;
   font-size: 0.72rem;
   border-color: var(--accent-kinguila);
   color: var(--link);
+}
+
+.chip.real {
+  border-color: var(--accent-casas);
 }
 
 .botao {

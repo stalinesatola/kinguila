@@ -46,6 +46,10 @@ function fetchDasFontes(falharBna = false): { fetchImpl: typeof fetch; urls: str
       const ficheiro = `bna-${par.get("moeda")}-${par.get("tipocambio") === "b" ? "venda" : "compra"}.json`;
       return new Response(JSON.stringify(fixture(ficheiro)), { status: 200, headers: { "content-type": "application/json" } });
     }
+    if (endereco.includes("unitransfer")) {
+      const html = readFileSync(new URL("./fixtures/unitransfer.html", import.meta.url), "utf8");
+      return new Response(html, { status: 200, headers: { "content-type": "text/html" } });
+    }
     return new Response(JSON.stringify(fixture("angocambio.json")), { status: 201, headers: { "content-type": "application/json" } });
   };
   return { fetchImpl, urls };
@@ -72,6 +76,10 @@ describe("recolha", () => {
     expect(urls.some((url) => url.includes("rokesanteiro"))).toBe(false);
     expect(snapshot.metodo).toBe("bna");
     expect(snapshot.mercados[1].moedas.EUR.venda).toBe(1305.068);
+    const casa = snapshot.mercados.find((m: { id: string }) => m.id === "casas");
+    expect(casa?.origem).toBe("unitransfer");
+    expect(casa?.moedas.USD.compra).toBe(1000);
+    expect(casa?.moedas.USD.venda).toBe(1160);
   });
 
   it("usa a AngoCâmbio se o BNA falhar", async () => {

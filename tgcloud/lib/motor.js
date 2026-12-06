@@ -504,10 +504,95 @@ function temAlgumValor(snapshot) {
   );
 }
 
+// shared/unitransfer.ts
+var UNITRANSFER_PAGINA = "https://www.unitransfer.co.ao/";
+var MIN_VS_BNA = 0.5;
+var MAX_VS_BNA = 3;
+function parseUnitransferHtml(html) {
+  if (!html || !html.includes("marquee-buy") || !html.includes("marquee-sell")) return null;
+  const compra = lerBloco(html, "marquee-buy");
+  const venda = lerBloco(html, "marquee-sell");
+  if (!compra || !venda) return null;
+  const moedas = {};
+  for (const codigo of MOEDAS) {
+    const c = compra[codigo];
+    const v = venda[codigo];
+    if (c == null || v == null) return null;
+    moedas[codigo] = { compra: c, venda: v };
+  }
+  return moedas;
+}
+function casaUnitransferValida(taxas, bna) {
+  for (const codigo of MOEDAS) {
+    const lado = taxas[codigo];
+    if (lado.compra == null || lado.venda == null) return false;
+    if (lado.venda < lado.compra) return false;
+    const referencia = bna?.[codigo];
+    if (!plausivel(lado.compra, referencia?.compra ?? referencia?.venda ?? null)) return false;
+    if (!plausivel(lado.venda, referencia?.venda ?? referencia?.compra ?? null)) return false;
+  }
+  return true;
+}
+function aplicarCasaUnitransfer(snapshot, html, lidoEm) {
+  if (!html) return snapshot;
+  const taxas = parseUnitransferHtml(html);
+  const bna = snapshot.mercados.find((m) => m.id === "bna");
+  if (!taxas || !casaUnitransferValida(taxas, bna?.moedas)) return snapshot;
+  return {
+    ...snapshot,
+    mercados: snapshot.mercados.map((mercado) => mercado.id === "casas" ? cartaUnitransfer(taxas, lidoEm) : mercado)
+  };
+}
+function cartaUnitransfer(taxas, lidoEm) {
+  return {
+    id: "casas",
+    nome: "Casa de c\xE2mbio",
+    detalhe: "Unitransfer",
+    fonte: "Unitransfer",
+    fonteUrl: UNITRANSFER_PAGINA,
+    origem: "unitransfer",
+    estimativa: false,
+    dataFonte: lidoEm,
+    moedas: {
+      USD: { ...taxas.USD },
+      EUR: { ...taxas.EUR },
+      ZAR: { ...taxas.ZAR }
+    },
+    desactualizado: false,
+    notas: [],
+    aviso: null
+  };
+}
+function lerBloco(html, id) {
+  const re = new RegExp(`id="${id}"[\\s\\S]*?<ul>([\\s\\S]*?)</ul>`, "i");
+  const bloco = re.exec(html)?.[1];
+  if (!bloco) return null;
+  const taxas = {};
+  const linha = /1\s+(USD|EUR|ZAR)\s*=\s*([0-9][0-9,]*(?:\.[0-9]+)?)\s*AOA/gi;
+  for (const encontrado of bloco.matchAll(linha)) {
+    const codigo = encontrado[1].toUpperCase();
+    const valor = numeroUnitransfer(encontrado[2]);
+    if (valor == null) return null;
+    taxas[codigo] = valor;
+  }
+  return taxas;
+}
+function numeroUnitransfer(raw) {
+  const s = raw.trim().replace(/,/g, "");
+  if (!/^\d+(\.\d+)?$/.test(s)) return null;
+  const n = Number(s);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+function plausivel(taxa, bna) {
+  if (bna == null || !Number.isFinite(bna) || bna <= 0) return false;
+  return taxa >= bna * MIN_VS_BNA && taxa <= bna * MAX_VS_BNA;
+}
+
 // scripts/motor-entry.ts
 var SPREADS = validarSpreads(spreads_default);
 export {
   SPREADS,
+  aplicarCasaUnitransfer,
   estimarTaxa,
   httpComCorpo,
   impressaoTaxas,
@@ -515,5 +600,6 @@ export {
   montarSnapshot,
   parseAngoCambio,
   parseBnaResposta,
+  parseUnitransferHtml,
   temAlgumValor
 };
