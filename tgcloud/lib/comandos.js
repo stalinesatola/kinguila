@@ -23,7 +23,7 @@ function textoStart(miniAppUrl) {
   const text = [
     "Olá. Eu sou o Kinguila, o boletim do câmbio em Angola.",
     "",
-    "Abra o Mini App para ver o BNA, a estimativa do kinguila, dos bancos e da casa de câmbio, e o conversor. Os valores são indicativos.",
+    "Abra o Mini App para ver o BNA, o kinguila, os bancos, a casa de câmbio, o mercado digital e o conversor. Os valores são indicativos.",
   ].join("\n");
   if (!miniAppUrl || !miniAppUrl.startsWith("https://")) return { text };
   return {
@@ -36,7 +36,7 @@ function textoStart(miniAppUrl) {
 
 function textoAjuda() {
   return [
-    "O cartão do BNA é a taxa oficial. Bancos comerciais, casa de câmbio e kinguila são estimativas sobre essa taxa, calibradas em 2 de Dezembro de 2026.",
+    "O cartão do BNA é a taxa oficial. Bancos comerciais, casa de câmbio e kinguila são estimativas calibradas em 2 de Dezembro de 2026. O Digital calibra a venda em 6 de Dezembro de 2026 (100 USD a 126 000 Kz); a compra desse cartão é estimada.",
     "",
     "Se o BNA não responder, o boletim usa os valores publicados pela AngoCâmbio e indica a fonte.",
     "",

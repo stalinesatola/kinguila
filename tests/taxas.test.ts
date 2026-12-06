@@ -148,7 +148,7 @@ describe("margens calibradas", () => {
 describe("snapshot", () => {
   it("estima os outros cartões a partir do REST oficial e ignora a AngoCâmbio se ela vier junto", () => {
     const snap = montarSnapshot({ now: AGORA, anterior: null, bna: bnaOk(), ango: angoOk(), spreads });
-    expect(snap.mercados.map((m) => m.id)).toEqual(["bna", "kinguila", "bancos", "casas"]);
+    expect(snap.mercados.map((m) => m.id)).toEqual(["bna", "kinguila", "bancos", "casas", "digital"]);
     expect(snap.metodo).toBe("bna");
     const bna = snap.mercados[0];
     expect(bna.moedas.USD.compra).toBe(913);
@@ -174,6 +174,24 @@ describe("snapshot", () => {
     expect(snap.mercados[3].moedas.EUR.compra).toBe(1024.28);
     expect(snap.desactualizado).toBe(false);
     expect(snap.erros).toEqual([]);
+
+    const digital = snap.mercados[4];
+    expect(digital.nome).toBe("Digital");
+    expect(digital.detalhe).toBe("Mercado digital");
+    expect(digital.estimativa).toBe(true);
+    expect(digital.fonte).toBe("Estimativa com base no BNA");
+    expect(digital.moedas.USD.venda).toBe(1260);
+    expect(digital.moedas.USD.compra).toBe(1048.091);
+    expect(digital.moedas.EUR.venda).toBe(1364.454);
+    expect(digital.moedas.EUR.compra).toBe(1134.978);
+    expect(digital.moedas.ZAR.venda).toBe(72.513);
+    expect(digital.moedas.ZAR.compra).toBe(60.317);
+    expect(digital.notas[0]).toMatch(/2026-12-06/);
+    expect(digital.notas[0]).toMatch(/126 000/);
+    expect(digital.notas[0]).toMatch(/estimada/);
+    expect(digital.aviso).toMatch(/estimada/);
+    const kingRatio = king.moedas.USD.compra! / king.moedas.USD.venda!;
+    expect(digital.moedas.USD.compra! / digital.moedas.USD.venda!).toBeCloseTo(kingRatio, 5);
   });
 
   it("usa a AngoCâmbio quando o REST oficial falha", () => {
@@ -198,7 +216,10 @@ describe("snapshot", () => {
     expect(king.fonte).toBe("AngoCâmbio");
     expect(king.moedas.EUR.venda).toBeCloseTo(1344.933, 3);
     expect(king.moedas.USD.venda).toBeCloseTo(1205.16, 2);
-    expect(snap.metodo).toBe("angocambio");
+    expect(snap.metodo).toBe("misto");
+    const digital = snap.mercados.find((m) => m.id === "digital");
+    expect(digital?.origem).toBe("estimativa");
+    expect(digital?.moedas.USD.venda).toBe(1260);
     expect(snap.desactualizado).toBe(true);
     expect(snap.erros.map((e) => e.fonte)).toEqual(["bna"]);
   });

@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "actualizadoEm": "2026-12-06T14:00:27.407Z",
+  "actualizadoEm": "2026-12-06T16:13:31.307Z",
   "fuso": "Africa/Luanda",
   "metodo": "bna",
   "desactualizado": false,
@@ -118,6 +118,35 @@
       "desactualizado": false,
       "notas": [
         "Estimativa com base no BNA: venda +22% e compra +3,6%. Calibrada em 2026-12-02."
+      ]
+    },
+    {
+      "id": "digital",
+      "nome": "Digital",
+      "detalhe": "Mercado digital",
+      "aviso": "A compra não foi observada: é estimada pela razão compra/venda do Kinguila. Não é uma oferta.",
+      "fonte": "Estimativa com base no BNA",
+      "fonteUrl": "https://www.bna.ao",
+      "origem": "estimativa",
+      "estimativa": true,
+      "dataFonte": "2026-12-04",
+      "moedas": {
+        "USD": {
+          "compra": 1048.091,
+          "venda": 1260
+        },
+        "EUR": {
+          "compra": 1132.148,
+          "venda": 1361.052
+        },
+        "ZAR": {
+          "compra": 59.998,
+          "venda": 72.129
+        }
+      },
+      "desactualizado": false,
+      "notas": [
+        "Venda +38,01% sobre o BNA, calibrada em 2026-12-06 com uma compra real de 100 USD a 126 000 Kz (1 260 Kz por USD; o BNA vendia a 913,00). A compra é estimada: usa a mesma razão compra/venda do Kinguila (1,098/1,32), não uma compra real."
       ]
     }
   ]

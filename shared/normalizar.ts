@@ -189,7 +189,15 @@ export function montarSnapshot(input: {
     if (id === "bna") {
       return montarBna(quotes, cartas.bna, dataOficial, mercadoAnterior(input.anterior, id));
     }
-    return montarEstimado(id, quotes, cartas[id], dataOficial, input.spreads, mercadoAnterior(input.anterior, id));
+    return montarEstimado(
+      id,
+      quotes,
+      id === "digital" ? undefined : cartas[id],
+      dataOficial,
+      input.spreads,
+      mercadoAnterior(input.anterior, id),
+      id === "digital" ? cartas.bna : undefined,
+    );
   });
 
   return {
@@ -259,12 +267,13 @@ function montarEstimado(
   dataOficial: string | null,
   spreads: Spreads,
   anterior: MercadoSnapshot | undefined,
+  baseFallback?: AngoCarta,
 ): MercadoSnapshot {
   const margem = spreads.mercados[id];
   const lados = {
-    USD: ladoEstimado("USD", quotes, carta, margem, spreads.casasDecimais, anterior),
-    EUR: ladoEstimado("EUR", quotes, carta, margem, spreads.casasDecimais, anterior),
-    ZAR: ladoEstimado("ZAR", quotes, carta, margem, spreads.casasDecimais, anterior),
+    USD: ladoEstimado("USD", quotes, carta, margem, spreads.casasDecimais, anterior, baseFallback?.moedas.USD),
+    EUR: ladoEstimado("EUR", quotes, carta, margem, spreads.casasDecimais, anterior, baseFallback?.moedas.EUR),
+    ZAR: ladoEstimado("ZAR", quotes, carta, margem, spreads.casasDecimais, anterior, baseFallback?.moedas.ZAR),
   };
   if (!temValor(lados)) {
     if (anterior) {
@@ -276,10 +285,13 @@ function montarEstimado(
   const origem = origemDosLados(lados);
   const venda = textoMargem(margem.venda);
   const compra = textoMargem(margem.compra);
+  const quando = margem.calibradoEm ?? spreads.calibradoEm;
   const notas: string[] = [];
-  if (origem === "estimativa") {
+  if (origem === "estimativa" && margem.nota) {
+    notas.push(margem.nota);
+  } else if (origem === "estimativa") {
     notas.push(
-      `Estimativa com base no BNA: venda +${venda} e compra +${compra}. Calibrada em ${spreads.calibradoEm}.`,
+      `Estimativa com base no BNA: venda +${venda} e compra +${compra}. Calibrada em ${quando}.`,
     );
   } else if (origem === "angocambio") {
     notas.push("REST oficial do BNA indisponível. A mostrar o valor publicado pela AngoCâmbio, não a estimativa.");
@@ -294,7 +306,7 @@ function montarEstimado(
     ...baseMercado(id, soAngo ? FONTE_ANGO.nome : "Estimativa com base no BNA", soAngo ? FONTE_ANGO.url : FONTE_BNA.url),
     origem,
     estimativa: origem === "estimativa",
-    dataFonte: soAngo ? (carta?.dataFonte ?? null) : dataOficial,
+    dataFonte: dataOficial ?? baseFallback?.dataFonte ?? (soAngo ? (carta?.dataFonte ?? null) : null),
     moedas: { USD: publicar(lados.USD), EUR: publicar(lados.EUR), ZAR: publicar(lados.ZAR) },
     desactualizado: false,
     notas,
@@ -335,12 +347,25 @@ function ladoEstimado(
   margem: { compra: number; venda: number },
   casas: number,
   anterior: MercadoSnapshot | undefined,
+  baseFallback?: AngoLado | null,
 ): LadoMontado {
   const vendaQ = quotes.find((q) => q.moeda === moeda && q.tipo === "B");
   const compraQ = quotes.find((q) => q.moeda === moeda && q.tipo === "G");
   const fb = carta?.moedas[moeda];
-  const venda = vendaQ ? estimarTaxa(vendaQ.taxa, margem.venda, casas) : fb ? fb.venda : null;
-  const compra = compraQ ? estimarTaxa(compraQ.taxa, margem.compra, casas) : fb ? fb.compra : null;
+  const venda = vendaQ
+    ? estimarTaxa(vendaQ.taxa, margem.venda, casas)
+    : baseFallback?.venda != null
+      ? estimarTaxa(baseFallback.venda, margem.venda, casas)
+      : fb?.venda != null
+        ? fb.venda
+        : null;
+  const compra = compraQ
+    ? estimarTaxa(compraQ.taxa, margem.compra, casas)
+    : baseFallback?.compra != null
+      ? estimarTaxa(baseFallback.compra, margem.compra, casas)
+      : fb?.compra != null
+        ? fb.compra
+        : null;
   const anteriorAngo = fb
     ? {
         compra: compraQ ? null : fb.anteriorCompra,
@@ -351,8 +376,8 @@ function ladoEstimado(
     compra,
     venda,
     {
-      compra: compraQ ? "estimativa" : fb && compra != null ? "angocambio" : null,
-      venda: vendaQ ? "estimativa" : fb && venda != null ? "angocambio" : null,
+      compra: compraQ || baseFallback?.compra != null ? (compra != null ? "estimativa" : null) : fb?.compra != null ? "angocambio" : null,
+      venda: vendaQ || baseFallback?.venda != null ? (venda != null ? "estimativa" : null) : fb?.venda != null ? "angocambio" : null,
     },
     anterior?.moedas[moeda],
     anteriorAngo,

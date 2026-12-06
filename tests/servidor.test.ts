@@ -78,7 +78,8 @@ describe("recolha", () => {
     const { fetchImpl, urls } = fetchDasFontes(true);
     const snapshot = await recolher(fetchImpl, null, AGORA, { pausaMs: 0 });
     expect(urls.some((url) => url.includes("rokesanteiro"))).toBe(true);
-    expect(snapshot.metodo).toBe("angocambio");
+    expect(snapshot.metodo).toBe("misto");
+    expect(snapshot.mercados.find((m: { id: string }) => m.id === "digital")?.moedas.USD.venda).toBe(1260);
     expect(snapshot.mercados[0].fonte).toBe("AngoCâmbio (taxa BNA)");
     expect(snapshot.mercados[1].moedas.EUR.venda).toBeCloseTo(1344.933, 3);
     expect(parseAngoCambio(fixture("angocambio.json")).cartas.kinguila?.moedas.EUR?.venda).toBeCloseTo(1344.933, 3);
