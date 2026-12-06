@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { AVISO_LEGAL, type MercadoId, type Snapshot } from "../shared/tipos";
+import type { MercadoId, Snapshot } from "../shared/tipos";
 import { carregarTaxas, type ViaTaxas } from "./carregar";
 import { Conversor } from "./components/Conversor";
 import { MercadoCard } from "./components/MercadoCard";
@@ -160,8 +160,7 @@ function abrirConversor(id: MercadoId) {
         />
       ) : null}
 
-      <footer className="aviso-legal">
-        <p>{AVISO_LEGAL}</p>
+      <footer className="rodape">
         <p>
           <a href="https://t.me/kinguilabot" onClick={(e) => abrirLigacao(e, "https://t.me/kinguilabot")}>
             @kinguilabot

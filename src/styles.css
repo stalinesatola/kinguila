@@ -105,7 +105,7 @@ button, input { font: inherit; color: inherit; }
   font-size: 0.95rem;
 }
 
-.sub, .explicacao, .nota, .spread, .meta, .aviso-legal {
+.sub, .explicacao, .nota, .spread, .meta, .rodape {
   color: var(--hint);
   font-size: 0.84rem;
 }
@@ -264,7 +264,7 @@ button, input { font: inherit; color: inherit; }
 
 .nota, .meta { margin: 8px 0 0; }
 
-.meta a, .aviso-legal a { color: var(--link); }
+.meta a, .rodape a { color: var(--link); }
 
 .selos {
   display: flex;
@@ -385,9 +385,9 @@ legend {
   letter-spacing: -0.03em;
 }
 
-.aviso-legal {
+.rodape {
   margin-top: 22px;
   padding-top: 8px;
 }
 
-.aviso-legal p { margin: 0 0 8px; }
+.rodape p { margin: 0; }

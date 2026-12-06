@@ -85,7 +85,7 @@ async function main(): Promise<void> {
     commands: [
       { command: "start", description: "Abrir o Kinguila pelo botão Taxas" },
       { command: "taxas", description: "Ver o câmbio no Mini App" },
-      { command: "ajuda", description: "Fontes e aviso legal no Mini App" },
+      { command: "ajuda", description: "Fontes de cada cartão no Mini App" },
     ],
   });
 }
