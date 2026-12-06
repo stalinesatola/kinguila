@@ -1,4 +1,4 @@
-const kz = new Intl.NumberFormat("pt-PT", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+const kz = new Intl.NumberFormat("pt-PT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 function dinheiro(valor) {
   if (valor == null || !Number.isFinite(valor)) return "—";

@@ -60,6 +60,7 @@
 body {
   margin: 0;
   min-height: 100vh;
+  overflow-x: clip;
   background:
     radial-gradient(1200px 400px at 50% -10%, rgba(169, 120, 18, 0.16), transparent 55%),
     var(--bg);
@@ -155,7 +156,7 @@ button, input { font: inherit; color: inherit; }
 .cartao[data-id="bancos"] { --accent: var(--accent-bancos); }
 .cartao[data-id="casas"] { --accent: var(--accent-casas); }
 
-.cartao-topo, .linha-taxa, .meta {
+.cartao-topo, .meta {
   display: flex;
   justify-content: space-between;
   gap: 8px;
@@ -188,30 +189,78 @@ button, input { font: inherit; color: inherit; }
   font-size: 0.84rem;
 }
 
-.pares {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+.tabela-taxas {
+  width: 100%;
   margin-top: 12px;
+  border-collapse: collapse;
+  table-layout: fixed;
 }
 
-.par h3 { margin-bottom: 6px; }
+.tabela-taxas caption {
+  caption-side: bottom;
+  margin-top: 6px;
+  text-align: left;
+  color: var(--hint);
+  font-size: 0.72rem;
+}
+
+.tabela-taxas th,
+.tabela-taxas td {
+  padding: 7px 0;
+  vertical-align: baseline;
+  border-bottom: 1px solid var(--line);
+}
+
+.tabela-taxas thead th {
+  color: var(--hint);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: right;
+}
+
+.tabela-taxas thead th:first-child,
+.tabela-taxas tbody th {
+  width: 28%;
+  text-align: left;
+  font-weight: 650;
+}
+
+.tabela-taxas td { text-align: right; }
+
+.tabela-taxas tbody tr:last-child th,
+.tabela-taxas tbody tr:last-child td { border-bottom: 0; }
 
 .valor {
+  display: inline-block;
   font-family: Georgia, "Iowan Old Style", Palatino, serif;
   font-variant-numeric: tabular-nums;
-  font-size: clamp(1rem, 3.6vw, 1.28rem);
-  text-align: right;
+  font-size: 1.05rem;
+  line-height: 1.15;
+  white-space: nowrap;
 }
 
 .delta {
   display: block;
   font-family: "Segoe UI", system-ui, sans-serif;
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   color: var(--hint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.spread, .nota, .meta { margin: 8px 0 0; }
+.spread {
+  display: block;
+  margin-top: 2px;
+  color: var(--hint);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.nota, .meta { margin: 8px 0 0; }
 
 .meta a, .aviso-legal a { color: var(--link); }
 

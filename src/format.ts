@@ -1,6 +1,6 @@
 const taxa = new Intl.NumberFormat("pt-PT", {
   minimumFractionDigits: 2,
-  maximumFractionDigits: 4,
+  maximumFractionDigits: 2,
 });
 
 const kzInteiro = new Intl.NumberFormat("pt-PT", {
@@ -19,9 +19,15 @@ const dataHoraLuanda = new Intl.DateTimeFormat("pt-PT", {
   timeStyle: "short",
 });
 
+/** Dois decimais no ecrã. O JSON guarda a precisão completa. */
+export function formatTaxa(value: number | null | undefined): string {
+  if (value == null || !Number.isFinite(value)) return "—";
+  return taxa.format(value);
+}
+
 export function formatKz(value: number | null | undefined): string {
   if (value == null || !Number.isFinite(value)) return "—";
-  return `${taxa.format(value)} Kz`;
+  return `${formatTaxa(value)} Kz`;
 }
 
 export function formatResultado(value: number, unidade: "AOA" | "USD" | "EUR" | "ZAR"): string {

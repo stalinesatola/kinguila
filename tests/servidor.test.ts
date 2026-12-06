@@ -184,9 +184,9 @@ describe("comandos", () => {
     expect(texto).toMatch(/Kinguila/);
     expect(texto).toMatch(/Bancos comerciais/);
     expect(texto).toMatch(/Casa de câmbio/);
-    expect(texto).toMatch(/1305,068 Kz/);
+    expect(texto).toMatch(/1305,07 Kz/);
     expect(texto).toMatch(/ZAR/);
-    expect(texto).toMatch(/69,356 Kz/);
+    expect(texto).toMatch(/69,36 Kz/);
   });
 });
 
