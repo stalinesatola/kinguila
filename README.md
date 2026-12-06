@@ -147,10 +147,6 @@ A API da AngoCâmbio não é documentada. Convém pedir autorização de uso inf
 
 `data/taxas.json` actualiza a hora da verificação em todas as corridas. `data/historico/AAAA-MM.json` só ganha uma linha quando compra, venda ou a data da fonte mudam. As horas da AngoCâmbio vêm sem fuso; tratamo-las como hora de Luanda.
 
-## Aviso mostrado na app
-
-> As taxas são indicativas e podem estar desactualizadas. A taxa do BNA é a de referência oficial. As taxas de bancos comerciais, casas de câmbio e kinguila são, em primeiro lugar, estimativas calculadas sobre essa taxa, com margens fixas calibradas em 2 de Dezembro de 2026 a partir do boletim público da AngoCâmbio. Se o BNA não responder, mostram-se os valores publicados pela AngoCâmbio e a fonte fica indicada. Não constituem oferta de transacção. Em Angola, o câmbio deve ser feito apenas em instituições autorizadas pelo BNA. A comercialização de moeda por entidades não credenciadas é ilegal.
-
 ## Testes
 
 Os testes em `tests/` usam respostas gravadas em `tests/fixtures/` (recolha de 3 de Dezembro de 2026). A CI (`lint`, testes e build) corre em cada pull request e não fala com as fontes.

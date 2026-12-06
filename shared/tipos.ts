@@ -94,9 +94,6 @@ export const FONTE_ANGO = {
   url: "https://angocambio.ao",
 } as const;
 
-export const AVISO_LEGAL =
-  "As taxas são indicativas e podem estar desactualizadas. A taxa do BNA é a de referência oficial. As taxas de bancos comerciais, casas de câmbio, kinguila e digital são, em primeiro lugar, estimativas calculadas sobre essa taxa. Bancos, casas e kinguila usam margens calibradas em 2 de Dezembro de 2026 a partir do boletim público da AngoCâmbio. O Digital calibra a venda em 6 de Dezembro de 2026 com uma compra real de 100 USD a 126 000 Kz; a compra desse cartão é estimada. A casa de câmbio mostra as taxas publicadas pela Unitransfer quando a leitura é válida. Se o BNA não responder, mostram-se os valores publicados pela AngoCâmbio e a fonte fica indicada. Não constituem oferta de transacção. Em Angola, o câmbio deve ser feito apenas em instituições autorizadas pelo BNA. A comercialização de moeda por entidades não credenciadas é ilegal.";
-
 const IDS = new Set<string>(ORDEM_MERCADOS);
 const ORIGENS = new Set(["bna", "estimativa", "angocambio", "misto", "unitransfer"]);
 const METODOS = new Set(["bna", "angocambio", "misto", "cache"]);
