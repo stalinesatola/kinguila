@@ -6,7 +6,8 @@ import { mensagemErro } from "../shared/http";
 import { montarSnapshot, temAlgumValor, type BnaQuote, type FonteAngo } from "../shared/normalizar";
 import { validarSpreads } from "../shared/spreads";
 import { isSnapshot, type MercadoSnapshot, type Snapshot } from "../shared/tipos";
-import { obterAngo, obterBna } from "./fontes";
+import { obterAngo, obterBna, obterUnitransferHtml } from "./fontes";
+import { aplicarCasaUnitransfer } from "../shared/unitransfer";
 
 const ficheiroTaxas = path.join(process.cwd(), "data", "taxas.json");
 
@@ -55,7 +56,11 @@ async function main(): Promise<void> {
   } else {
     ango = await obterAngo();
   }
-  const snapshot = montarSnapshot({ now, anterior, bna, ango, spreads });
+  const estimado = montarSnapshot({ now, anterior, bna, ango, spreads });
+  const htmlUnitransfer = await obterUnitransferHtml();
+  const snapshot = aplicarCasaUnitransfer(estimado, htmlUnitransfer, now.toISOString());
+  const casa = snapshot.mercados.find((m) => m.id === "casas");
+  console.log(casa?.origem === "unitransfer" ? "Unitransfer: taxas da casa de câmbio actualizadas." : "Unitransfer indisponível: a casa de câmbio fica na estimativa.");
 
   if (!temAlgumValor(snapshot) && !anterior) {
     throw new Error("sem taxas e sem snapshot anterior; ficheiros não alterados");

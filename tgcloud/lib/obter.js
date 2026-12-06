@@ -1,5 +1,6 @@
 import {
   SPREADS,
+  aplicarCasaUnitransfer,
   httpComCorpo,
   mensagemErro,
   montarSnapshot,
@@ -14,6 +15,7 @@ const TIMEOUT_MS = 15_000;
 const BNA_BASE = "https://www.bna.ao/service/rest/taxas/get/taxa/referencia";
 const ANGO_URL =
   "https://backend.rokesanteiro.com/api/todosanunciostaxabnabcccparaleloaprovados?include=true";
+const UNITRANSFER_URL = "https://www.unitransfer.co.ao/pt/";
 const PARES = [
   ["usd", "b"],
   ["usd", "g"],
@@ -82,11 +84,26 @@ async function obterAngo(fetchImpl) {
   }
 }
 
-/** BNA primeiro. AngoCâmbio só se faltar algum par. */
+async function obterUnitransfer(fetchImpl) {
+  try {
+    const response = await fetchImpl(UNITRANSFER_URL, {
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      headers: { Accept: "text/html", "User-Agent": USER_AGENT },
+    });
+    if (!httpComCorpo(response.status)) return null;
+    return await response.text();
+  } catch {
+    return null;
+  }
+}
+
+/** BNA primeiro. AngoCâmbio só se faltar algum par. Unitransfer substitui a casa de câmbio quando a leitura é válida. */
 export async function recolher(fetchImpl, anterior, agora = new Date(), opcoes = {}) {
   const pausaMs = opcoes.pausaMs ?? 400;
   const bna = await obterBna(fetchImpl, pausaMs);
   const quotes = bna.ok ? bna.quotes : [];
   const ango = completo(quotes) ? null : await obterAngo(fetchImpl);
-  return montarSnapshot({ now: agora, anterior, bna, ango, spreads: SPREADS });
+  const estimado = montarSnapshot({ now: agora, anterior, bna, ango, spreads: SPREADS });
+  const html = await obterUnitransfer(fetchImpl);
+  return aplicarCasaUnitransfer(estimado, html, agora.toISOString());
 }

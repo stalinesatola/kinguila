@@ -1,5 +1,6 @@
 import { mensagemErro, httpComCorpo } from "../shared/http";
 import { parseAngoCambio, parseBnaResposta, type BnaQuote, type FonteAngo, type FonteBna } from "../shared/normalizar";
+import { UNITRANSFER_URL } from "../shared/unitransfer";
 
 export const USER_AGENT =
   "Kinguila/0.1 (+https://github.com/stalinesatola/kinguila; https://t.me/kinguilabot)";
@@ -96,4 +97,32 @@ export async function obterBna(): Promise<FonteBna> {
     return { ok: false, mensagem: avisos.join("; ") || "BNA sem resposta" };
   }
   return { ok: true, quotes, avisos };
+}
+
+export async function obterUnitransferHtml(): Promise<string | null> {
+  try {
+    const { body } = await getText(UNITRANSFER_URL);
+    return body;
+  } catch (error) {
+    console.error(`Unitransfer falhou: ${mensagemErro(error)}`);
+    return null;
+  }
+}
+
+async function getText(url: string): Promise<{ status: number; body: string }> {
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      headers: { Accept: "text/html", "User-Agent": USER_AGENT },
+      redirect: "follow",
+    });
+  } catch (error) {
+    const nome = error instanceof Error ? error.name : "";
+    if (nome === "TimeoutError" || nome === "AbortError") throw new Error("tempo esgotado", { cause: error });
+    throw new Error("falha de rede", { cause: error });
+  }
+  const body = await response.text();
+  if (!httpComCorpo(response.status)) throw new Error(`HTTP ${response.status}`);
+  return { status: response.status, body };
 }

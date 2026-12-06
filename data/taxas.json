@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "actualizadoEm": "2026-12-06T16:13:31.307Z",
+  "actualizadoEm": "2026-12-06T16:19:38.952Z",
   "fuso": "Africa/Luanda",
   "metodo": "bna",
   "desactualizado": false,
@@ -94,31 +94,29 @@
     {
       "id": "casas",
       "nome": "Casa de câmbio",
-      "detalhe": "Casas de câmbio",
-      "aviso": null,
-      "fonte": "Estimativa com base no BNA",
-      "fonteUrl": "https://www.bna.ao",
-      "origem": "estimativa",
-      "estimativa": true,
-      "dataFonte": "2026-12-04",
+      "detalhe": "Unitransfer",
+      "fonte": "Unitransfer",
+      "fonteUrl": "https://www.unitransfer.co.ao/",
+      "origem": "unitransfer",
+      "estimativa": false,
+      "dataFonte": "2026-12-06T16:19:38.952Z",
       "moedas": {
         "USD": {
-          "compra": 945.868,
-          "venda": 1113.86
+          "compra": 1000,
+          "venda": 1160
         },
         "EUR": {
-          "compra": 1021.727,
-          "venda": 1203.192
+          "compra": 1160,
+          "venda": 1355
         },
         "ZAR": {
-          "compra": 54.146,
-          "venda": 63.763
+          "compra": 53,
+          "venda": 70
         }
       },
       "desactualizado": false,
-      "notas": [
-        "Estimativa com base no BNA: venda +22% e compra +3,6%. Calibrada em 2026-12-02."
-      ]
+      "notas": [],
+      "aviso": null
     },
     {
       "id": "digital",
