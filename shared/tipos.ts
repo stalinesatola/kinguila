@@ -2,7 +2,7 @@ export const MOEDAS = ["USD", "EUR", "ZAR"] as const;
 
 export type MoedaCodigo = (typeof MOEDAS)[number];
 
-export type MercadoId = "bna" | "kinguila" | "bancos" | "casas";
+export type MercadoId = "bna" | "kinguila" | "bancos" | "casas" | "digital";
 
 export type Lado = {
   compra: number | null;
@@ -51,7 +51,7 @@ export type Snapshot = {
   mercados: MercadoSnapshot[];
 };
 
-export const ORDEM_MERCADOS: MercadoId[] = ["bna", "kinguila", "bancos", "casas"];
+export const ORDEM_MERCADOS: MercadoId[] = ["bna", "kinguila", "bancos", "casas", "digital"];
 
 export const MERCADO_META: Record<
   MercadoId,
@@ -77,6 +77,11 @@ export const MERCADO_META: Record<
     detalhe: "Casas de câmbio",
     aviso: null,
   },
+  digital: {
+    nome: "Digital",
+    detalhe: "Mercado digital",
+    aviso: "A compra não foi observada: é estimada pela razão compra/venda do Kinguila. Não é uma oferta.",
+  },
 };
 
 export const FONTE_BNA = {
@@ -90,7 +95,7 @@ export const FONTE_ANGO = {
 } as const;
 
 export const AVISO_LEGAL =
-  "As taxas são indicativas e podem estar desactualizadas. A taxa do BNA é a de referência oficial. As taxas de bancos comerciais, casas de câmbio e kinguila são, em primeiro lugar, estimativas calculadas sobre essa taxa, com margens fixas calibradas em 2 de Dezembro de 2026 a partir do boletim público da AngoCâmbio. Se o BNA não responder, mostram-se os valores publicados pela AngoCâmbio e a fonte fica indicada. Não constituem oferta de transacção. Em Angola, o câmbio deve ser feito apenas em instituições autorizadas pelo BNA. A comercialização de moeda por entidades não credenciadas é ilegal.";
+  "As taxas são indicativas e podem estar desactualizadas. A taxa do BNA é a de referência oficial. As taxas de bancos comerciais, casas de câmbio, kinguila e digital são, em primeiro lugar, estimativas calculadas sobre essa taxa. Bancos, casas e kinguila usam margens calibradas em 2 de Dezembro de 2026 a partir do boletim público da AngoCâmbio. O Digital calibra a venda em 6 de Dezembro de 2026 com uma compra real de 100 USD a 126 000 Kz; a compra desse cartão é estimada. Se o BNA não responder, mostram-se os valores publicados pela AngoCâmbio e a fonte fica indicada. Não constituem oferta de transacção. Em Angola, o câmbio deve ser feito apenas em instituições autorizadas pelo BNA. A comercialização de moeda por entidades não credenciadas é ilegal.";
 
 const IDS = new Set<string>(ORDEM_MERCADOS);
 const ORIGENS = new Set(["bna", "estimativa", "angocambio", "misto"]);

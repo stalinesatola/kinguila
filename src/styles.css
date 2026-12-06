@@ -14,6 +14,7 @@
   --accent-kinguila: #a97812;
   --accent-bancos: #234e86;
   --accent-casas: #8a4032;
+  --accent-digital: #5c4d7a;
   --warn-bg: #f6e4bf;
   --banner-bg: #f6d7d1;
   --radius: 18px;
@@ -155,6 +156,7 @@ button, input { font: inherit; color: inherit; }
 .cartao[data-id="kinguila"] { --accent: var(--accent-kinguila); }
 .cartao[data-id="bancos"] { --accent: var(--accent-bancos); }
 .cartao[data-id="casas"] { --accent: var(--accent-casas); }
+.cartao[data-id="digital"] { --accent: var(--accent-digital); }
 
 .cartao-topo, .meta {
   display: flex;

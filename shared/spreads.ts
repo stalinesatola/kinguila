@@ -5,6 +5,10 @@ export type MercadoEstimado = Exclude<MercadoId, "bna">;
 export type Margem = {
   compra: number;
   venda: number;
+  calibradoEm?: string;
+  ancoraVendaKz?: number;
+  compraEstimada?: boolean;
+  nota?: string;
 };
 
 export type Spreads = {
@@ -14,7 +18,7 @@ export type Spreads = {
   mercados: Record<MercadoEstimado, Margem>;
 };
 
-const MERCADOS: MercadoEstimado[] = ["kinguila", "bancos", "casas"];
+const MERCADOS: MercadoEstimado[] = ["kinguila", "bancos", "casas", "digital"];
 
 export function validarSpreads(v: unknown): Spreads {
   if (!v || typeof v !== "object") throw new Error("configuração de margens inválida");
@@ -35,7 +39,14 @@ export function validarSpreads(v: unknown): Spreads {
     if (!margem || !numeroMargem(margem.compra) || !numeroMargem(margem.venda)) {
       throw new Error(`margem inválida em ${id}`);
     }
-    mercados[id] = { compra: margem.compra, venda: margem.venda };
+    mercados[id] = {
+      compra: margem.compra,
+      venda: margem.venda,
+      ...(typeof margem.calibradoEm === "string" ? { calibradoEm: margem.calibradoEm } : {}),
+      ...(typeof margem.ancoraVendaKz === "number" ? { ancoraVendaKz: margem.ancoraVendaKz } : {}),
+      ...(margem.compraEstimada === true ? { compraEstimada: true } : {}),
+      ...(typeof margem.nota === "string" && margem.nota.trim() !== "" ? { nota: margem.nota.trim() } : {}),
+    };
   }
   return {
     calibradoEm: bruto.calibradoEm,

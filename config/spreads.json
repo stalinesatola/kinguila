@@ -5,6 +5,14 @@
   "mercados": {
     "bancos": { "compra": 0.003, "venda": 0.03 },
     "casas": { "compra": 0.036, "venda": 0.22 },
-    "kinguila": { "compra": 0.098, "venda": 0.32 }
+    "kinguila": { "compra": 0.098, "venda": 0.32 },
+    "digital": {
+      "venda": 0.380065717415115,
+      "compra": 0.147963755849846,
+      "calibradoEm": "2026-12-06",
+      "ancoraVendaKz": 1260,
+      "compraEstimada": true,
+      "nota": "Venda +38,01% sobre o BNA, calibrada em 2026-12-06 com uma compra real de 100 USD a 126 000 Kz (1 260 Kz por USD; o BNA vendia a 913,00). A compra é estimada: usa a mesma razão compra/venda do Kinguila (1,098/1,32), não uma compra real."
+    }
   }
 }

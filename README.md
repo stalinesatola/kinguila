@@ -28,7 +28,7 @@ https://stalinesatola.github.io/kinguila/
 
 Não há servidor, base de dados, webhook nem Vercel. O `GITHUB_TOKEN` que faz o commit **não** volta a disparar o workflow de Pages. Por isso a ingestão publica o site ela própria. Um push humano (merge na `main`) publica pelo workflow `GitHub Pages`.
 
-O cartão **BNA** usa o REST oficial. Os outros três são `taxa oficial × (1 + margem)`, arredondados a 3 casas, com o rótulo «Estimativa com base no BNA». Se o BNA falhar, o cartão BNA fica com a `taxaBNA` da AngoCâmbio e os outros três ficam com os valores que ela publicou, com a fonte marcada no JSON (`origem`) e no ecrã. Se as duas falharem e já houver boletim, mantém-se o último valor e o cartão fica desactualizado.
+O cartão **BNA** usa o REST oficial. Os outros são `taxa oficial × (1 + margem)`, arredondados a 3 casas, com o rótulo «Estimativa com base no BNA». Se o BNA falhar, o cartão BNA fica com a `taxaBNA` da AngoCâmbio e bancos, casa e kinguila ficam com os valores que ela publicou. O **Digital** continua a ser estimativa, agora sobre essa taxa BNA de recurso, porque não há cotação digital na AngoCâmbio. Se as duas fontes falharem e já houver boletim, mantém-se o último valor e o cartão fica desactualizado.
 
 | Cartão | Quando o BNA responde | Quando o BNA falha |
 |---|---|---|
@@ -36,6 +36,7 @@ O cartão **BNA** usa o REST oficial. Os outros três são `taxa oficial × (1 +
 | Bancos comerciais | BNA + 0,3% na compra e + 3% na venda | valor publicado pela AngoCâmbio |
 | Casa de câmbio | BNA + 3,6% na compra e + 22% na venda | valor publicado pela AngoCâmbio |
 | Kinguila | BNA + 9,8% na compra e + 32% na venda | valor publicado pela AngoCâmbio |
+| Digital | Venda: BNA + 38,01% (100 USD a 126 000 Kz em 2026-12-06). Compra estimada pela razão compra/venda do Kinguila (1,098/1,32) | a mesma estimativa sobre a taxa BNA da AngoCâmbio |
 
 As margens estão em `config/spreads.json`, calibradas em **2026-12-02** com USD e EUR. O **rand (ZAR)** usa as mesmas margens sobre a taxa oficial do BNA (`moeda=zar`). A AngoCâmbio não publica ZAR nesse boletim, por isso não há reserva para o rand: se o REST do ZAR falhar, o cartão fica sem esse valor (ou com o último que já tínhamos).
 
