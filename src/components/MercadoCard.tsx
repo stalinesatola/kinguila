@@ -1,5 +1,5 @@
 import type { MercadoId, MercadoSnapshot, MoedaCodigo } from "../../shared/tipos";
-import { formatDelta, formatKz, formatQuando } from "../format";
+import { formatDelta, formatQuando, formatTaxa } from "../format";
 import { abrirLigacao } from "../telegram";
 
 const MOEDAS: MoedaCodigo[] = ["USD", "EUR", "ZAR"];
@@ -27,35 +27,41 @@ export function MercadoCard({ mercado, onConverter }: Props) {
 
       {mercado.aviso ? <p className="aviso-cartao">{mercado.aviso}</p> : null}
 
-      <div className="pares">
-        {MOEDAS.map((codigo) => {
-          const lado = mercado.moedas[codigo];
-          const spread =
-            lado.compra != null && lado.venda != null ? Math.abs(lado.venda - lado.compra) : null;
-          return (
-            <section key={codigo} className="par" aria-label={codigo}>
-              <h3>{codigo}</h3>
-              <p className="linha-taxa">
-                <span className="rotulo">Venda</span>
-                <span className="valor">
-                  {formatKz(lado.venda)}
-                  <Delta atual={lado.venda} anterior={lado.anterior?.venda} />
-                </span>
-              </p>
-              <p className="linha-taxa">
-                <span className="rotulo">Compra</span>
-                <span className="valor">
-                  {formatKz(lado.compra)}
+      <table className="tabela-taxas">
+        <caption>Valores em kwanzas (Kz)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Moeda</th>
+            <th scope="col">Compra</th>
+            <th scope="col">Venda</th>
+          </tr>
+        </thead>
+        <tbody>
+          {MOEDAS.map((codigo) => {
+            const lado = mercado.moedas[codigo];
+            const spread =
+              lado.compra != null && lado.venda != null ? Math.abs(lado.venda - lado.compra) : null;
+            return (
+              <tr key={codigo}>
+                <th scope="row">
+                  {codigo}
+                  {spread != null && spread >= 0.005 ? (
+                    <span className="spread">spread {formatTaxa(spread)}</span>
+                  ) : null}
+                </th>
+                <td>
+                  <span className="valor">{formatTaxa(lado.compra)}</span>
                   <Delta atual={lado.compra} anterior={lado.anterior?.compra} />
-                </span>
-              </p>
-              {spread != null && spread >= 0.0001 ? (
-                <p className="spread">Spread {formatKz(spread)}</p>
-              ) : null}
-            </section>
-          );
-        })}
-      </div>
+                </td>
+                <td>
+                  <span className="valor">{formatTaxa(lado.venda)}</span>
+                  <Delta atual={lado.venda} anterior={lado.anterior?.venda} />
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
 
       {mercado.notas.map((nota) => (
         <p key={nota} className="nota">
