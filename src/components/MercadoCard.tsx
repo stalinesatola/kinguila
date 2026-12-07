@@ -1,4 +1,4 @@
-import type { MercadoId, MercadoSnapshot, MoedaCodigo } from "../../shared/tipos";
+import type { MercadoSnapshot, MoedaCodigo } from "../../shared/tipos";
 import { formatDelta, formatQuando, formatTaxa } from "../format";
 import { abrirLigacao } from "../telegram";
 
@@ -6,12 +6,11 @@ const MOEDAS: MoedaCodigo[] = ["USD", "EUR", "ZAR"];
 
 type Props = {
   mercado: MercadoSnapshot;
-  onConverter: (id: MercadoId) => void;
 };
 
-export function MercadoCard({ mercado, onConverter }: Props) {
+export function MercadoCard({ mercado }: Props) {
   return (
-    <article className="cartao" data-id={mercado.id}>
+    <article className="cartao cheio" data-id={mercado.id}>
       <header className="cartao-topo">
         <div>
           <h2>{mercado.nome}</h2>
@@ -79,14 +78,6 @@ export function MercadoCard({ mercado, onConverter }: Props) {
           {mercado.dataFonte ? ` · ${formatQuando(mercado.dataFonte)}` : ""}
         </span>
       </p>
-
-      <button
-        type="button"
-        className="botao secundario"
-        onClick={() => onConverter(mercado.id)}
-      >
-        Converter com esta taxa
-      </button>
     </article>
   );
 }

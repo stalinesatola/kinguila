@@ -2,41 +2,56 @@ import { useEffect, useState } from "react";
 
 import type { MercadoId, Snapshot } from "../shared/tipos";
 import { carregarTaxas, type ViaTaxas } from "./carregar";
+import { BarraNav } from "./components/BarraNav";
 import { Conversor } from "./components/Conversor";
 import { MercadoCard } from "./components/MercadoCard";
 import { formatQuando } from "./format";
-import { abrirLigacao, chamarTaxas, hapticToque, initTelegram, webApp } from "./telegram";
-
-type Ecra = "taxas" | "conversor";
+import { abrirLigacao, chamarTaxas, hapticSelecao, initTelegram, webApp } from "./telegram";
+import {
+  armazenamentoLocal,
+  guardarFonte,
+  guardarVista,
+  lerFonte,
+  lerVista,
+  type Vista,
+} from "./vista";
 
 export function App() {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [aCarregar, setACarregar] = useState(true);
   const [tentativa, setTentativa] = useState(0);
-  const [ecra, setEcra] = useState<Ecra>("taxas");
-  const [mercadoId, setMercadoId] = useState<MercadoId>("bna");
   const [via, setVia] = useState<ViaTaxas | null>(null);
+  const [vista, setVista] = useState<Vista>(() => lerVista(armazenamentoLocal()));
+  const [fonteId, setFonteId] = useState<MercadoId>(() => lerFonte(armazenamentoLocal()));
+  const [historico, setHistorico] = useState<Vista[]>([]);
 
   useEffect(() => {
     initTelegram();
   }, []);
 
   useEffect(() => {
-    const tg = webApp();
-    const botao = tg?.BackButton;
+    const botao = webApp()?.BackButton;
     if (!botao) return;
-    const voltar = () => setEcra("taxas");
-    if (ecra === "conversor") {
-      botao.show();
-      botao.onClick(voltar);
-      return () => {
-        botao.offClick(voltar);
-        botao.hide();
-      };
+    if (historico.length === 0) {
+      botao.hide();
+      return;
     }
-    botao.hide();
-  }, [ecra]);
+    const voltar = () => {
+      const anterior = historico[historico.length - 1];
+      if (!anterior) return;
+      setHistorico((pilha) => pilha.slice(0, -1));
+      setVista(anterior);
+      guardarVista(armazenamentoLocal(), anterior);
+      hapticSelecao();
+    };
+    botao.show();
+    botao.onClick(voltar);
+    return () => {
+      botao.offClick(voltar);
+      botao.hide();
+    };
+  }, [historico]);
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -64,29 +79,25 @@ export function App() {
     return () => ctrl.abort();
   }, [tentativa]);
 
-  function avisoActualizacao(snapshot: Snapshot): string | null {
-  if (snapshot.mercados.some((m) => m.desactualizado)) {
-    return "Não foi possível actualizar. A mostrar o último valor guardado.";
+  function irPara(proxima: Vista) {
+    if (proxima === vista) return;
+    hapticSelecao();
+    setHistorico((pilha) => [...pilha, vista].slice(-12));
+    setVista(proxima);
+    guardarVista(armazenamentoLocal(), proxima);
+    if (proxima === "conversor" && vista !== "conversor") {
+      setFonteId(vista);
+      guardarFonte(armazenamentoLocal(), vista);
+    }
   }
-  if (snapshot.metodo === "angocambio" || snapshot.metodo === "misto") {
-    const detalhe = snapshot.erros
-      .map((e) => `${e.fonte === "bna" ? "BNA" : "AngoCâmbio"}: ${e.mensagem}`)
-      .join(" ");
-    return `Parte da leitura oficial falhou. ${detalhe} Onde o BNA não respondeu, a fonte indicada é a AngoCâmbio.`.replace(
-      /\s+/g,
-      " ",
-    );
-  }
-  return null;
-}
 
-function abrirConversor(id: MercadoId) {
-    setMercadoId(id);
-    setEcra("conversor");
-    hapticToque();
+  function escolherFonte(id: MercadoId) {
+    setFonteId(id);
+    guardarFonte(armazenamentoLocal(), id);
   }
 
   const aviso = snapshot ? avisoActualizacao(snapshot) : null;
+  const mercado = vista === "conversor" ? null : snapshot?.mercados.find((m) => m.id === vista) ?? null;
 
   return (
     <main className="pagina">
@@ -101,72 +112,96 @@ function abrirConversor(id: MercadoId) {
         </div>
       </header>
 
-      {ecra === "taxas" ? (
-        <>
-          <p className="quando">
-            {snapshot
-              ? `Actualizado em ${formatQuando(snapshot.actualizadoEm)} (Luanda)`
-              : "Taxas de compra e venda"}
+      <div className="conteudo">
+        {aviso ? (
+          <p className="banner" role="status">
+            {aviso}
           </p>
-          <p className="sub">
-            USD, EUR e ZAR.
-            {via === "telegram"
-              ? " Lidas no Telegram; a cache renova se tiver mais de uma hora."
-              : " Pré-visualização a partir do ficheiro publicado."}
-          </p>
+        ) : null}
 
-          {aviso ? (
-            <p className="banner" role="status">
-              {aviso}
+        {vista === "conversor" ? (
+          snapshot ? (
+            <Conversor mercados={snapshot.mercados} mercadoId={fonteId} onMercado={escolherFonte} />
+          ) : (
+            <EstadoCarregamento aCarregar={aCarregar} erro={erro} onTentar={() => setTentativa((n) => n + 1)} />
+          )
+        ) : (
+          <>
+            <p className="quando">
+              {snapshot
+                ? `Actualizado em ${formatQuando(snapshot.actualizadoEm)} (Luanda)`
+                : "Taxas de compra e venda"}
             </p>
-          ) : null}
+            <p className="sub">
+              USD, EUR e ZAR.
+              {via === "telegram"
+                ? " Lidas no Telegram; a cache renova se tiver mais de uma hora."
+                : " Pré-visualização a partir do ficheiro publicado."}
+            </p>
+            {aCarregar && !snapshot ? <EstadoCarregamento aCarregar erro={null} onTentar={() => undefined} /> : null}
+            {erro && !aCarregar && !snapshot ? (
+              <EstadoCarregamento aCarregar={false} erro={erro} onTentar={() => setTentativa((n) => n + 1)} />
+            ) : null}
+            {mercado ? <MercadoCard mercado={mercado} /> : null}
+          </>
+        )}
 
-          {aCarregar && !snapshot ? (
-            <>
-              <p className="sub" role="status">
-                A carregar taxas…
-              </p>
-              {[0, 1, 2, 3].map((i) => (
-                <div key={i} className="esqueleto" aria-hidden="true" />
-              ))}
-            </>
-          ) : null}
+        <footer className="rodape">
+          <p>
+            <a href="https://t.me/kinguilabot" onClick={(e) => abrirLigacao(e, "https://t.me/kinguilabot")}>
+              @kinguilabot
+            </a>
+          </p>
+        </footer>
+      </div>
 
-          {erro && !aCarregar ? (
-            <div className="banner" role="alert">
-              <p>{erro}</p>
-              <button type="button" className="botao" onClick={() => setTentativa((n) => n + 1)}>
-                Tentar de novo
-              </button>
-            </div>
-          ) : null}
-
-          {snapshot?.mercados.map((mercado) => (
-            <MercadoCard key={mercado.id} mercado={mercado} onConverter={abrirConversor} />
-          ))}
-
-          {snapshot ? (
-            <button type="button" className="botao principal" onClick={() => abrirConversor(mercadoId)}>
-              Converter
-            </button>
-          ) : null}
-        </>
-      ) : snapshot ? (
-        <Conversor
-          mercados={snapshot.mercados}
-          mercadoId={mercadoId}
-          onMercado={setMercadoId}
-          onVoltar={() => setEcra("taxas")}
-        />
-      ) : null}
-
-      <footer className="rodape">
-        <p>
-          <a href="https://t.me/kinguilabot" onClick={(e) => abrirLigacao(e, "https://t.me/kinguilabot")}>
-            @kinguilabot
-          </a>
-        </p>
-      </footer>
+      <BarraNav vista={vista} onEscolher={irPara} />
     </main>
   );
+}
+
+function EstadoCarregamento({
+  aCarregar,
+  erro,
+  onTentar,
+}: {
+  aCarregar: boolean;
+  erro: string | null;
+  onTentar: () => void;
+}) {
+  if (aCarregar) {
+    return (
+      <>
+        <p className="sub" role="status">
+          A carregar taxas…
+        </p>
+        <div className="esqueleto" aria-hidden="true" />
+      </>
+    );
+  }
+  if (!erro) return null;
+  return (
+    <div className="banner" role="alert">
+      <p>{erro}</p>
+      <button type="button" className="botao" onClick={onTentar}>
+        Tentar de novo
+      </button>
+    </div>
+  );
+}
+
+function avisoActualizacao(snapshot: Snapshot): string | null {
+  if (snapshot.mercados.some((m) => m.desactualizado)) {
+    return "Não foi possível actualizar. A mostrar o último valor guardado.";
+  }
+  if (snapshot.metodo === "angocambio" || snapshot.metodo === "misto") {
+    const detalhe = snapshot.erros
+      .map((e) => `${e.fonte === "bna" ? "BNA" : "AngoCâmbio"}: ${e.mensagem}`)
+      .join(" ");
+    return `Parte da leitura oficial falhou. ${detalhe} Onde o BNA não respondeu, a fonte indicada é a AngoCâmbio.`.replace(
+      /\s+/g,
+      " ",
+    );
+  }
+  return null;
 }

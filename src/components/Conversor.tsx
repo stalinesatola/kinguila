@@ -1,68 +1,60 @@
 import { useState } from "react";
 
-import { converter, parseMontante } from "../../shared/converter";
+import { converter, parseMontante, taxaDaIntencao } from "../../shared/converter";
 import type { MercadoId, MercadoSnapshot, MoedaCodigo } from "../../shared/tipos";
-import { formatKz, formatResultado } from "../format";
+import { formatMontanteAO, formatNumeroAO } from "../format";
 import { hapticSelecao } from "../telegram";
+import { ROTULO_NAV } from "../vista";
 
 type Props = {
   mercados: MercadoSnapshot[];
   mercadoId: MercadoId;
   onMercado: (id: MercadoId) => void;
-  onVoltar: () => void;
 };
 
-type LadoTaxa = "compra" | "venda";
-
 const MOEDAS: MoedaCodigo[] = ["USD", "EUR", "ZAR"];
+const FONTES: MercadoId[] = ["bna", "kinguila", "bancos", "casas", "digital"];
 
-export function Conversor({ mercados, mercadoId, onMercado, onVoltar }: Props) {
+export function Conversor({ mercados, mercadoId, onMercado }: Props) {
   const [moeda, setMoeda] = useState<MoedaCodigo>("USD");
-  const [ladoTaxa, setLadoTaxa] = useState<LadoTaxa>("venda");
   const [kwanzaParaMoeda, setKwanzaParaMoeda] = useState(true);
   const [texto, setTexto] = useState("1000");
 
   const mercado = mercados.find((m) => m.id === mercadoId) ?? mercados[0];
-  const bruto = mercado?.moedas[moeda][ladoTaxa];
-  const taxa = bruto != null && bruto > 0 ? bruto : null;
+  const intencao = kwanzaParaMoeda ? "comprar" : "vender";
+  const ladoTaxa = intencao === "comprar" ? "venda" : "compra";
+  const taxa = mercado ? taxaDaIntencao(mercado.moedas[moeda], intencao) : null;
   const montante = parseMontante(texto);
   const de = kwanzaParaMoeda ? "AOA" : moeda;
   const para = kwanzaParaMoeda ? moeda : "AOA";
   const valor = mercado && taxa != null && montante != null ? converter(montante, de, para, taxa) : null;
-  const nomeDestino = moeda === "USD" ? "dólares" : moeda === "EUR" ? "euros" : "randes";
+  const origem = kwanzaParaMoeda ? "Kz" : moeda;
+  const destino = kwanzaParaMoeda ? moeda : "Kz";
 
   return (
     <section className="conversor" aria-label="Conversor">
-      <button type="button" className="botao secundario voltar" onClick={onVoltar}>
-        Voltar às taxas
-      </button>
       <h2>Conversor</h2>
       <p className="explicacao">
-        A venda é a taxa para comprar {nomeDestino}. A compra é a taxa para os vender. O resultado é indicativo.
+        {kwanzaParaMoeda
+          ? `Kz → ${moeda} usa a taxa de venda.`
+          : `${moeda} → Kz usa a taxa de compra.`}
       </p>
 
-      <fieldset>
-        <legend>Mercado</legend>
-        <div className="segmentos">
-          {mercados.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              aria-pressed={m.id === mercadoId}
-              onClick={() => {
-                hapticSelecao();
-                onMercado(m.id);
-              }}
-            >
-              {m.nome}
-            </button>
-          ))}
-        </div>
-      </fieldset>
+      <label className="campo" htmlFor="montante">
+        Montante
+        <input
+          id="montante"
+          inputMode="decimal"
+          autoComplete="off"
+          enterKeyHint="done"
+          value={texto}
+          onChange={(e) => setTexto(e.target.value)}
+        />
+      </label>
 
       <fieldset>
         <legend>Moeda</legend>
-        <div className="segmentos">
+        <div className="segmentos" role="group" aria-label="Moeda">
           {MOEDAS.map((codigo) => (
             <button
               key={codigo}
@@ -80,75 +72,58 @@ export function Conversor({ mercados, mercadoId, onMercado, onVoltar }: Props) {
       </fieldset>
 
       <fieldset>
-        <legend>Taxa</legend>
-        <div className="segmentos">
+        <legend>Sentido</legend>
+        <div className="troca">
+          <div className="troca-caixa">
+            <span>De</span>
+            <strong>{origem}</strong>
+          </div>
           <button
             type="button"
-            aria-pressed={ladoTaxa === "venda"}
+            className="troca-botao"
+            aria-label={`Trocar sentido. Agora de ${origem} para ${destino}`}
             onClick={() => {
               hapticSelecao();
-              setLadoTaxa("venda");
+              setKwanzaParaMoeda((v) => !v);
             }}
           >
-            Venda
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 8h10M14 5.5 17 8l-3 2.5M17 16H7M10 13.5 7 16l3 2.5" />
+            </svg>
           </button>
-          <button
-            type="button"
-            aria-pressed={ladoTaxa === "compra"}
-            onClick={() => {
-              hapticSelecao();
-              setLadoTaxa("compra");
-            }}
-          >
-            Compra
-          </button>
+          <div className="troca-caixa">
+            <span>Para</span>
+            <strong>{destino}</strong>
+          </div>
         </div>
       </fieldset>
 
       <fieldset>
-        <legend>Sentido</legend>
-        <div className="segmentos">
-          <button
-            type="button"
-            aria-pressed={kwanzaParaMoeda}
-            onClick={() => {
-              hapticSelecao();
-              setKwanzaParaMoeda(true);
-            }}
-          >
-            Kz → {moeda}
-          </button>
-          <button
-            type="button"
-            aria-pressed={!kwanzaParaMoeda}
-            onClick={() => {
-              hapticSelecao();
-              setKwanzaParaMoeda(false);
-            }}
-          >
-            {moeda} → Kz
-          </button>
+        <legend>Fonte</legend>
+        <div className="segmentos fontes" role="group" aria-label="Fonte da taxa">
+          {FONTES.map((id) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={id === mercadoId}
+              onClick={() => {
+                hapticSelecao();
+                onMercado(id);
+              }}
+            >
+              {ROTULO_NAV[id]}
+            </button>
+          ))}
         </div>
       </fieldset>
-
-      <label className="campo" htmlFor="montante">
-        Montante
-        <input
-          id="montante"
-          inputMode="decimal"
-          autoComplete="off"
-          value={texto}
-          onChange={(e) => setTexto(e.target.value)}
-        />
-      </label>
 
       <div className="resultado" aria-live="polite">
         {valor != null && taxa != null ? (
           <>
-            <span className="rotulo-resultado">Resultado indicativo</span>
-            <strong>{formatResultado(valor, para)}</strong>
+            <span className="rotulo-resultado">Resultado</span>
+            <strong>{formatMontanteAO(valor, para)}</strong>
             <p>
-              1 {moeda} = {formatKz(taxa)} · taxa de {ladoTaxa} · {mercado?.nome}
+              1 {moeda} = {formatNumeroAO(taxa)} Kz · {ladoTaxa} · {mercado?.nome}
             </p>
           </>
         ) : (

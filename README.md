@@ -103,7 +103,7 @@ npm run ingest      # uma passagem real às fontes; escreve data/
 npm run sync:motor  # regenera tgcloud/lib/motor.js a partir de shared/
 ```
 
-Fora do Telegram o ecrã usa um tema claro (ou escuro, se o sistema estiver em escuro). Dentro do Telegram usa as cores do cliente, `expand()`, o botão de voltar no conversor e vibração ao mudar de ecrã ou de taxa.
+Fora do Telegram o ecrã usa um tema claro (ou escuro, se o sistema estiver em escuro). Dentro do Telegram usa as cores do cliente (`themeParams`, incluindo a barra inferior), `expand()`, o botão de voltar para a vista anterior e uma vibração curta em cada toque da navegação. A barra mostra um cartão de cada vez e abre em Kinguila; a última vista fica guardada neste aparelho.
 
 ## O que tem de configurar à mão
 

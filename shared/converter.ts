@@ -19,9 +19,13 @@ export function converter(
   if (!Number.isFinite(montante) || montante < 0) return null;
   if (!Number.isFinite(taxaKzPorUnidade) || taxaKzPorUnidade <= 0) return null;
   if (de === para) return montante;
-  if (de === "AOA" && (para === "USD" || para === "EUR")) return montante / taxaKzPorUnidade;
-  if (para === "AOA" && (de === "USD" || de === "EUR")) return montante * taxaKzPorUnidade;
+  if (de === "AOA" && estrangeira(para)) return montante / taxaKzPorUnidade;
+  if (para === "AOA" && estrangeira(de)) return montante * taxaKzPorUnidade;
   return null;
+}
+
+function estrangeira(moeda: MoedaConversor): moeda is MoedaCodigo {
+  return moeda === "USD" || moeda === "EUR" || moeda === "ZAR";
 }
 
 export function parseMontante(raw: string): number | null {
