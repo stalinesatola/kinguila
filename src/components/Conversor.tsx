@@ -1,8 +1,8 @@
 import { useState } from "react";
 
-import { converter, parseMontante, taxaDaIntencao } from "../../shared/converter";
+import { converter, parseMontante, taxaDoSentido } from "../../shared/converter";
 import type { MercadoId, MercadoSnapshot, MoedaCodigo } from "../../shared/tipos";
-import { formatMontanteAO, formatNumeroAO } from "../format";
+import { formatResultado, formatTaxa } from "../format";
 import { hapticSelecao } from "../telegram";
 import { ROTULO_NAV } from "../vista";
 
@@ -20,14 +20,14 @@ export function Conversor({ mercados, mercadoId, onMercado }: Props) {
   const [kwanzaParaMoeda, setKwanzaParaMoeda] = useState(true);
   const [texto, setTexto] = useState("1000");
 
-  const mercado = mercados.find((m) => m.id === mercadoId) ?? mercados[0];
-  const intencao = kwanzaParaMoeda ? "comprar" : "vender";
-  const ladoTaxa = intencao === "comprar" ? "venda" : "compra";
-  const taxa = mercado ? taxaDaIntencao(mercado.moedas[moeda], intencao) : null;
+  const mercado = mercados.find((m) => m.id === mercadoId);
+  const ladoTaxa = kwanzaParaMoeda ? "venda" : "compra";
+  const taxa = mercado ? taxaDoSentido(mercado.moedas[moeda], kwanzaParaMoeda) : null;
+  const taxaUtil = taxa != null && taxa > 0 ? taxa : null;
   const montante = parseMontante(texto);
   const de = kwanzaParaMoeda ? "AOA" : moeda;
   const para = kwanzaParaMoeda ? moeda : "AOA";
-  const valor = mercado && taxa != null && montante != null ? converter(montante, de, para, taxa) : null;
+  const valor = mercado && taxaUtil != null && montante != null ? converter(montante, de, para, taxaUtil) : null;
   const origem = kwanzaParaMoeda ? "Kz" : moeda;
   const destino = kwanzaParaMoeda ? moeda : "Kz";
 
@@ -118,12 +118,12 @@ export function Conversor({ mercados, mercadoId, onMercado }: Props) {
       </fieldset>
 
       <div className="resultado" aria-live="polite">
-        {valor != null && taxa != null ? (
+        {valor != null && taxaUtil != null ? (
           <>
             <span className="rotulo-resultado">Resultado</span>
-            <strong>{formatMontanteAO(valor, para)}</strong>
+            <strong>{formatResultado(valor, para)}</strong>
             <p>
-              1 {moeda} = {formatNumeroAO(taxa)} Kz · {ladoTaxa} · {mercado?.nome}
+              1 {moeda} = {formatTaxa(taxaUtil)} Kz · {ladoTaxa} · {mercado?.nome}
             </p>
           </>
         ) : (

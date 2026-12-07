@@ -1,3 +1,4 @@
+import { taxaDoLado } from "../../shared/converter";
 import type { MercadoSnapshot, MoedaCodigo } from "../../shared/tipos";
 import { formatDelta, formatQuando, formatTaxa } from "../format";
 import { abrirLigacao } from "../telegram";
@@ -38,9 +39,9 @@ export function MercadoCard({ mercado }: Props) {
         </thead>
         <tbody>
           {MOEDAS.map((codigo) => {
-            const lado = mercado.moedas[codigo];
-            const spread =
-              lado.compra != null && lado.venda != null ? Math.abs(lado.venda - lado.compra) : null;
+            const compra = taxaDoLado(mercado.moedas[codigo], "compra");
+            const venda = taxaDoLado(mercado.moedas[codigo], "venda");
+            const spread = compra != null && venda != null ? Math.abs(venda - compra) : null;
             return (
               <tr key={codigo}>
                 <th scope="row">
@@ -50,12 +51,12 @@ export function MercadoCard({ mercado }: Props) {
                   ) : null}
                 </th>
                 <td>
-                  <span className="valor">{formatTaxa(lado.compra)}</span>
-                  <Delta atual={lado.compra} anterior={lado.anterior?.compra} />
+                  <span className="valor">{formatTaxa(compra)}</span>
+                  <Delta atual={compra} anterior={mercado.moedas[codigo].anterior?.compra} />
                 </td>
                 <td>
-                  <span className="valor">{formatTaxa(lado.venda)}</span>
-                  <Delta atual={lado.venda} anterior={lado.anterior?.venda} />
+                  <span className="valor">{formatTaxa(venda)}</span>
+                  <Delta atual={venda} anterior={mercado.moedas[codigo].anterior?.venda} />
                 </td>
               </tr>
             );
