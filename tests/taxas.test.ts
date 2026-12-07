@@ -322,6 +322,8 @@ describe("conversor", () => {
     expect(compra).toBeCloseTo(1002.474, 3);
     expect(converter(1_205_160, "AOA", "USD", venda!)).toBeCloseTo(1000, 4);
     expect(converter(1000, "USD", "AOA", compra!)).toBeCloseTo(1_002_474, 2);
+    expect(converter(70, "ZAR", "AOA", 70)).toBeCloseTo(4900, 4);
+    expect(converter(4900, "AOA", "ZAR", 70)).toBeCloseTo(70, 4);
     expect(converter(10, "USD", "EUR", venda!)).toBeNull();
     expect(converter(-1, "AOA", "USD", venda!)).toBeNull();
     expect(taxaDaIntencao({ compra: null, venda: null }, "comprar")).toBeNull();

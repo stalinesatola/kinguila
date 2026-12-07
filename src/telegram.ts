@@ -78,6 +78,12 @@ export function aplicarTema(): void {
   }
   const elev = params.section_bg_color || params.secondary_bg_color;
   if (elev) root.style.setProperty("--bg-elev", corCss(elev));
+  const barra = params.bottom_bar_bg_color;
+  if (barra) root.style.setProperty("--nav-bg", corCss(barra));
+  else root.style.removeProperty("--nav-bg");
+  const separador = params.section_separator_color;
+  if (separador) root.style.setProperty("--nav-line", corCss(separador));
+  else root.style.removeProperty("--nav-line");
 }
 
 export function initTelegram(): void {

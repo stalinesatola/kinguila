@@ -35,6 +35,22 @@ export function formatResultado(value: number, unidade: "AOA" | "USD" | "EUR" | 
   return `${taxa.format(value)} ${unidade}`;
 }
 
+const numeroAO = new Intl.NumberFormat("pt-AO", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+/** Conversor: dois decimais no padrão de Angola. */
+export function formatNumeroAO(value: number | null | undefined): string {
+  if (value == null || !Number.isFinite(value)) return "—";
+  return numeroAO.format(value);
+}
+
+export function formatMontanteAO(value: number, unidade: "AOA" | "USD" | "EUR" | "ZAR"): string {
+  const texto = formatNumeroAO(value);
+  return unidade === "AOA" ? `${texto} Kz` : `${texto} ${unidade}`;
+}
+
 export function formatDelta(atual: number | null, anterior: number | null | undefined): string | null {
   if (atual == null || anterior == null || !Number.isFinite(atual) || !Number.isFinite(anterior)) return null;
   const diff = atual - anterior;
