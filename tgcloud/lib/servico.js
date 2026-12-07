@@ -5,8 +5,9 @@ import { garantirBoletim } from "./boletim.js";
 import { impressaoTaxas } from "./motor.js";
 import { recolher } from "./obter.js";
 
-export function taxasActuais() {
+export function taxasActuais(opcoes = {}) {
   return garantirBoletim({
+    forcar: opcoes.refrescar === true,
     async ler() {
       const row = await db.select().from(boletim).where(eq(boletim.id, 1)).get();
       if (!row) return null;

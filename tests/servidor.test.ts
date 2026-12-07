@@ -7,7 +7,7 @@ import { validarSpreads } from "../shared/spreads";
 import { garantirBoletim } from "../tgcloud/lib/boletim.js";
 import { responder, interpretar } from "../tgcloud/lib/comandos.js";
 import { MINI_APP_URL } from "../tgcloud/lib/publico.js";
-import { IDADE_MAXIMA_MS, boletimFresco } from "../tgcloud/lib/frescura.js";
+import { IDADE_MAXIMA_MS, INTERVALO_FORCAR_MS, boletimFresco, pedidoDeRefresh } from "../tgcloud/lib/frescura.js";
 import { recolher } from "../tgcloud/lib/obter.js";
 import { impressaoTaxas as impressaoMotor, montarSnapshot as montarMotor } from "../tgcloud/lib/motor.js";
 
@@ -167,6 +167,36 @@ describe("cache", () => {
     expect(resultado.origem).toBe("cache");
     expect(resultado.snapshot).toBe(base);
   });
+
+  it("o refresh ignora a hora mas não pede de novo dentro de um minuto", async () => {
+    const base = snapshotOficial();
+    let recolhas = 0;
+    const boletim = (agora: number, verificadoEm: number) =>
+      garantirBoletim({
+        agora,
+        forcar: true,
+        ler: async () => ({ snapshot: base, verificadoEm, impressao: impressaoTaxas(base) }),
+        gravar: async () => undefined,
+        arquivar: async () => undefined,
+        recolher: async () => {
+          recolhas += 1;
+          return base;
+        },
+        impressao: impressaoTaxas,
+      });
+
+    const limitado = await boletim(60_000, 60_000 - INTERVALO_FORCAR_MS + 1);
+    expect(limitado.origem).toBe("cache");
+    expect(recolhas).toBe(0);
+
+    const renovado = await boletim(60_000 + INTERVALO_FORCAR_MS, 60_000);
+    expect(renovado.origem).toBe("rede");
+    expect(recolhas).toBe(1);
+    expect(pedidoDeRefresh({ refresh: 1 })).toBe(true);
+    expect(pedidoDeRefresh({ refresh: "1" })).toBe(true);
+    expect(pedidoDeRefresh({})).toBe(false);
+    expect(pedidoDeRefresh(null)).toBe(false);
+  });
 });
 
 describe("comandos", () => {
@@ -222,5 +252,44 @@ describe("carregamento no Mini App", () => {
     });
     expect(peloFicheiro.via).toBe("ficheiro");
     expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it("um refresh falhado não substitui os dados pelo JSON", async () => {
+    const fetchMock = vi.fn(async () => new Response("no", { status: 500 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(
+      carregarTaxas({
+        baseUrl: "/",
+        refresh: true,
+        chamar: async () => {
+          throw new Error("falha");
+        },
+      }),
+    ).rejects.toThrow(/falha/);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("fora do Telegram o refresh lê o ficheiro quando não há initData", async () => {
+    const oficial = snapshotOficial();
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify(oficial), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const resultado = await carregarTaxas({
+      baseUrl: "/",
+      refresh: true,
+      chamar: async () => {
+        throw new Error("WebAppServerlessInitDataUnavailable");
+      },
+    });
+    expect(resultado.via).toBe("ficheiro");
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it("fora do Telegram o refresh pede o ficheiro com refresh=1", async () => {
+    const oficial = snapshotOficial();
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify(oficial), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const resultado = await carregarTaxas({ baseUrl: "/kinguila/", refresh: true });
+    expect(resultado.via).toBe("ficheiro");
+    expect(fetchMock).toHaveBeenCalledWith("/kinguila/data/taxas.json?refresh=1", expect.anything());
   });
 });
