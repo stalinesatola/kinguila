@@ -1,9 +1,10 @@
 import { EndpointError } from "sdk";
+import { pedidoDeRefresh } from "../lib/frescura.js";
 import { taxasActuais } from "../lib/servico.js";
 
-export default async function () {
+export default async function (input) {
   try {
-    const { snapshot } = await taxasActuais();
+    const { snapshot } = await taxasActuais({ refrescar: pedidoDeRefresh(input) });
     return snapshot;
   } catch (error) {
     console.error(error instanceof Error ? error.message : "falha nas taxas");

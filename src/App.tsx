@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 
 import type { MercadoId, Snapshot } from "../shared/tipos";
-import { carregarTaxas, type ViaTaxas } from "./carregar";
+import { estadoBna } from "./bnaEstado";
+import { carregarTaxas } from "./carregar";
 import { BarraNav } from "./components/BarraNav";
 import { Conversor } from "./components/Conversor";
 import { MercadoCard } from "./components/MercadoCard";
 import { formatQuando } from "./format";
-import { abrirLigacao, chamarTaxas, hapticSelecao, initTelegram, webApp } from "./telegram";
+import { abrirLigacao, chamarTaxas, hapticSelecao, hapticToque, initTelegram, webApp } from "./telegram";
 import {
   armazenamentoLocal,
   guardarFonte,
@@ -20,8 +21,9 @@ export function App() {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [aCarregar, setACarregar] = useState(true);
+  const [aActualizar, setAActualizar] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
   const [tentativa, setTentativa] = useState(0);
-  const [via, setVia] = useState<ViaTaxas | null>(null);
   const [vista, setVista] = useState<Vista>(() => lerVista(armazenamentoLocal()));
   const [fonteId, setFonteId] = useState<MercadoId>(() => lerFonte(armazenamentoLocal()));
   const [historico, setHistorico] = useState<Vista[]>([]);
@@ -58,10 +60,9 @@ export function App() {
     setACarregar(true);
     const chamar = webApp()?.Serverless?.call ? chamarTaxas : undefined;
     carregarTaxas({ baseUrl: import.meta.env.BASE_URL, signal: ctrl.signal, chamar })
-      .then(({ snapshot: dados, via: origem }) => {
+      .then(({ snapshot: dados }) => {
         if (ctrl.signal.aborted) return;
         setSnapshot(dados);
-        setVia(origem);
         setErro(null);
       })
       .catch((error: unknown) => {
@@ -91,6 +92,33 @@ export function App() {
     }
   }
 
+  useEffect(() => {
+    if (!toast) return;
+    const id = window.setTimeout(() => setToast(null), 4500);
+    return () => window.clearTimeout(id);
+  }, [toast]);
+
+  async function actualizar() {
+    if (aActualizar) return;
+    hapticToque();
+    setAActualizar(true);
+    setToast(null);
+    try {
+      const chamar = webApp()?.Serverless?.call ? () => chamarTaxas({ refresh: true }) : undefined;
+      const { snapshot: dados } = await carregarTaxas({
+        baseUrl: import.meta.env.BASE_URL,
+        refresh: true,
+        chamar,
+      });
+      setSnapshot(dados);
+      setErro(null);
+    } catch {
+      setToast("Não foi possível actualizar. A mostrar os valores anteriores.");
+    } finally {
+      setAActualizar(false);
+    }
+  }
+
   function escolherFonte(id: MercadoId) {
     setFonteId(id);
     guardarFonte(armazenamentoLocal(), id);
@@ -98,6 +126,9 @@ export function App() {
 
   const aviso = snapshot ? avisoActualizacao(snapshot) : null;
   const mercado = vista === "conversor" ? null : snapshot?.mercados.find((m) => m.id === vista) ?? null;
+  const bna = snapshot?.mercados.find((m) => m.id === "bna");
+  const estado = snapshot ? estadoBna(bna?.dataFonte) : null;
+  const aGirar = aActualizar || (aCarregar && !snapshot);
 
   return (
     <main className="pagina">
@@ -113,6 +144,31 @@ export function App() {
       </header>
 
       <div className="conteudo">
+        <div className="cabeca-taxas">
+          <p className="quando">
+            {snapshot
+              ? `Actualizado em ${formatQuando(snapshot.actualizadoEm)} (Luanda)`
+              : "Taxas de compra e venda"}
+          </p>
+          <button
+            type="button"
+            className="actualizar"
+            onClick={() => void actualizar()}
+            disabled={aGirar}
+            aria-busy={aGirar}
+          >
+            <svg viewBox="0 0 24 24" className={aActualizar ? "gira" : undefined} aria-hidden="true">
+              <path d="M20 12a8 8 0 1 1-2.3-5.6" />
+              <path d="M20 4.5V9h-4.5" />
+            </svg>
+            Atualizar
+          </button>
+        </div>
+        {estado ? (
+          <p className={`estado-bna ${estado.tipo}`} role="status">
+            {estado.texto}
+          </p>
+        ) : null}
         {aviso ? (
           <p className="banner" role="status">
             {aviso}
@@ -127,17 +183,6 @@ export function App() {
           )
         ) : (
           <>
-            <p className="quando">
-              {snapshot
-                ? `Actualizado em ${formatQuando(snapshot.actualizadoEm)} (Luanda)`
-                : "Taxas de compra e venda"}
-            </p>
-            <p className="sub">
-              USD, EUR e ZAR.
-              {via === "telegram"
-                ? " Lidas no Telegram; a cache renova se tiver mais de uma hora."
-                : " Pré-visualização a partir do ficheiro publicado."}
-            </p>
             {aCarregar && !snapshot ? <EstadoCarregamento aCarregar erro={null} onTentar={() => undefined} /> : null}
             {erro && !aCarregar && !snapshot ? (
               <EstadoCarregamento aCarregar={false} erro={erro} onTentar={() => setTentativa((n) => n + 1)} />
@@ -156,6 +201,11 @@ export function App() {
       </div>
 
       <BarraNav vista={vista} onEscolher={irPara} />
+      {toast ? (
+        <p className="toast" role="alert">
+          {toast}
+        </p>
+      ) : null}
     </main>
   );
 }

@@ -36,14 +36,20 @@ export function webApp(): TelegramWebApp | undefined {
   return window.Telegram?.WebApp;
 }
 
-export function chamarTaxas(): Promise<unknown> {
+export function chamarTaxas(opcoes?: { refresh?: boolean }): Promise<unknown> {
   const call = webApp()?.Serverless?.call;
   if (!call) return Promise.reject(new Error("sem-serverless"));
   return new Promise((resolve, reject) => {
-    call("taxas", (erro, resultado) => {
-      if (erro) reject(erro);
+    const concluir = (erro: ServerlessErro | null, resultado?: unknown) => {
+      if (erro) reject(erro instanceof Error ? erro : new Error(erro.message || "falha"));
       else resolve(resultado);
-    });
+    };
+    try {
+      if (opcoes?.refresh) call("taxas", { refresh: 1 }, concluir);
+      else call("taxas", concluir);
+    } catch (error) {
+      reject(error instanceof Error ? error : new Error("sem-serverless"));
+    }
   });
 }
 

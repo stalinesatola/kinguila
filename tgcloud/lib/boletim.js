@@ -1,14 +1,19 @@
-import { boletimFresco } from "./frescura.js";
+import { boletimFresco, INTERVALO_FORCAR_MS } from "./frescura.js";
 import { temAlgumValor } from "./motor.js";
 
 /**
  * Lê a cache. Se tiver mais de uma hora, volta a pedir às fontes.
+ * Com `forcar`, ignora essa hora mas não pede de novo se a última leitura tiver menos de um minuto.
  * Se a rede falhar e já houver boletim, devolve o guardado.
  */
 export async function garantirBoletim(deps) {
   const agora = deps.agora ?? Date.now();
   const guardado = await deps.ler();
-  if (guardado && boletimFresco(guardado.verificadoEm, agora, deps.idadeMaximaMs)) {
+  const forcar = deps.forcar === true;
+  if (guardado && forcar && boletimFresco(guardado.verificadoEm, agora, INTERVALO_FORCAR_MS)) {
+    return { snapshot: guardado.snapshot, origem: "cache" };
+  }
+  if (guardado && !forcar && boletimFresco(guardado.verificadoEm, agora, deps.idadeMaximaMs)) {
     return { snapshot: guardado.snapshot, origem: "cache" };
   }
 
