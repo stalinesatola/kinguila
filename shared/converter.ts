@@ -3,10 +3,24 @@ import type { Lado, MoedaCodigo } from "./tipos";
 export type MoedaConversor = "AOA" | MoedaCodigo;
 export type Intencao = "comprar" | "vender";
 
+/** O número da célula Compra ou Venda. Cartão e conversor leem esta função. */
+export function taxaDoLado(lado: Lado | undefined, qual: "compra" | "venda"): number | null {
+  const taxa = lado?.[qual] ?? null;
+  return typeof taxa === "number" && Number.isFinite(taxa) ? taxa : null;
+}
+
+/** Kz → moeda usa a venda do cartão; moeda → Kz usa a compra do cartão. */
+export function taxaDoSentido(
+  lado: Lado | undefined,
+  kwanzaParaMoeda: boolean,
+): number | null {
+  return taxaDoLado(lado, kwanzaParaMoeda ? "venda" : "compra");
+}
+
 /** Comprar moeda estrangeira usa a venda; vender moeda estrangeira usa a compra. */
 export function taxaDaIntencao(lado: Lado, intencao: Intencao): number | null {
-  const taxa = intencao === "comprar" ? lado.venda : lado.compra;
-  if (taxa == null || !Number.isFinite(taxa) || taxa <= 0) return null;
+  const taxa = taxaDoSentido(lado, intencao === "comprar");
+  if (taxa == null || taxa <= 0) return null;
   return taxa;
 }
 
