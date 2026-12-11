@@ -1054,6 +1054,96 @@
           }
         }
       }
+    },
+    {
+      "em": "2026-12-11T01:00:10.527Z",
+      "mercados": {
+        "bna": {
+          "dataFonte": "2026-12-10",
+          "moedas": {
+            "USD": {
+              "compra": 913,
+              "venda": 913
+            },
+            "EUR": {
+              "compra": 1012.2795,
+              "venda": 1012.2795
+            },
+            "ZAR": {
+              "compra": 53.5016,
+              "venda": 53.5016
+            }
+          }
+        },
+        "kinguila": {
+          "dataFonte": "2026-12-10",
+          "moedas": {
+            "USD": {
+              "compra": 1002.474,
+              "venda": 1205.16
+            },
+            "EUR": {
+              "compra": 1111.483,
+              "venda": 1336.209
+            },
+            "ZAR": {
+              "compra": 58.745,
+              "venda": 70.622
+            }
+          }
+        },
+        "bancos": {
+          "dataFonte": "2026-12-10",
+          "moedas": {
+            "USD": {
+              "compra": 915.739,
+              "venda": 940.39
+            },
+            "EUR": {
+              "compra": 1015.316,
+              "venda": 1042.648
+            },
+            "ZAR": {
+              "compra": 53.662,
+              "venda": 55.107
+            }
+          }
+        },
+        "casas": {
+          "dataFonte": "2026-12-11T01:00:10.527Z",
+          "moedas": {
+            "USD": {
+              "compra": 1000,
+              "venda": 1160
+            },
+            "EUR": {
+              "compra": 1160,
+              "venda": 1355
+            },
+            "ZAR": {
+              "compra": 53,
+              "venda": 70
+            }
+          }
+        },
+        "digital": {
+          "dataFonte": "2026-12-10",
+          "moedas": {
+            "USD": {
+              "compra": 1048.091,
+              "venda": 1260
+            },
+            "EUR": {
+              "compra": 1162.06,
+              "venda": 1397.012
+            },
+            "ZAR": {
+              "compra": 61.418,
+              "venda": 73.836
+            }
+          }
+        }
+      }
     }
   ]
 }
