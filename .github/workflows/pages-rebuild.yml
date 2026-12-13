@@ -1,0 +1,48 @@
+name: Republicar GitHub Pages
+
+# O GitHub Pages deste repositório também publica a partir do ramo main
+# (workflow "pages build and deployment", Jekyll). Os commits de dados feitos
+# pelo bot não disparam o workflow "GitHub Pages", mas disparam essa publicação
+# do ramo, que substitui o site compilado pelo código-fonte (ecrã em branco).
+# Depois de cada publicação do ramo, volta a publicar o build do Vite.
+on:
+  workflow_run:
+    workflows: ["pages build and deployment"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/configure-pages@v5
+      - run: npm ci
+      - run: npm run build
+        env:
+          VITE_BASE: /${{ github.event.repository.name }}/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4
