@@ -2,11 +2,21 @@ import { isSnapshot, type Snapshot } from "../shared/tipos";
 
 export type ViaTaxas = "telegram" | "ficheiro";
 
+/**
+ * JSON publicado no GitHub Pages pela ingestão (workflow "Ingestão de taxas").
+ * O Mini App no Telegram Serverless traz no pacote o data/taxas.json do último
+ * deploy de código; os commits de dados do bot não voltam a publicar o
+ * Serverless, por isso essa cópia fica parada. Quando o endpoint do Telegram não
+ * responde, usa-se a mais recente entre a cópia local e este ficheiro.
+ */
+export const TAXAS_PUBLICADAS = "https://stalinesatola.github.io/kinguila/data/taxas.json";
+
 export async function carregarTaxas(opcoes: {
   baseUrl: string;
   signal?: AbortSignal;
   refresh?: boolean;
   chamar?: () => Promise<unknown>;
+  publicadoUrl?: string;
 }): Promise<{ snapshot: Snapshot; via: ViaTaxas }> {
   if (opcoes.chamar) {
     try {
@@ -19,17 +29,35 @@ export async function carregarTaxas(opcoes: {
     }
   }
 
-  const endereco = opcoes.refresh
-    ? `${opcoes.baseUrl}data/taxas.json?refresh=1`
-    : `${opcoes.baseUrl}data/taxas.json`;
-  const resposta = await fetch(endereco, {
-    cache: "no-store",
-    signal: opcoes.signal,
-  });
-  if (!resposta.ok) throw new Error("http");
-  const json: unknown = await resposta.json();
-  if (!isSnapshot(json)) throw new Error("formato");
-  return { snapshot: json, via: "ficheiro" };
+  const sufixo = opcoes.refresh ? "?refresh=1" : "";
+  const local = opcoes.baseUrl + "data/taxas.json" + sufixo;
+  const publicado = opcoes.publicadoUrl ?? TAXAS_PUBLICADAS;
+  const candidatos =
+    publicado === TAXAS_PUBLICADAS && opcoes.baseUrl.includes("stalinesatola.github.io")
+      ? [local]
+      : [local, publicado + sufixo];
+
+  const lidos = await Promise.all(candidatos.map((url) => lerSnapshot(url, opcoes.signal)));
+  const validos = lidos.filter((s): s is Snapshot => s !== null);
+  if (validos.length === 0) throw new Error("http");
+  const snapshot = validos.reduce((melhor, atual) => (instante(atual) > instante(melhor) ? atual : melhor));
+  return { snapshot, via: "ficheiro" };
+}
+
+async function lerSnapshot(url: string, signal?: AbortSignal): Promise<Snapshot | null> {
+  try {
+    const resposta = await fetch(url, { cache: "no-store", signal });
+    if (!resposta.ok) return null;
+    const json: unknown = await resposta.json();
+    return isSnapshot(json) ? json : null;
+  } catch {
+    return null;
+  }
+}
+
+function instante(snapshot: Snapshot): number {
+  const t = Date.parse(snapshot.actualizadoEm);
+  return Number.isNaN(t) ? 0 : t;
 }
 
 function semEndpoint(error: unknown): boolean {

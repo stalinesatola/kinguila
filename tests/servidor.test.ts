@@ -251,7 +251,7 @@ describe("carregamento no Mini App", () => {
       },
     });
     expect(peloFicheiro.via).toBe("ficheiro");
-    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it("um refresh falhado não substitui os dados pelo JSON", async () => {
@@ -281,7 +281,7 @@ describe("carregamento no Mini App", () => {
       },
     });
     expect(resultado.via).toBe("ficheiro");
-    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it("fora do Telegram o refresh pede o ficheiro com refresh=1", async () => {
