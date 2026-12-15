@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "actualizadoEm": "2026-12-14T08:48:02.305Z",
+  "actualizadoEm": "2026-12-15T05:46:44.895Z",
   "fuso": "Africa/Luanda",
   "metodo": "bna",
   "desactualizado": false,
@@ -15,19 +15,27 @@
       "fonteUrl": "https://www.bna.ao",
       "origem": "bna",
       "estimativa": false,
-      "dataFonte": "2026-12-11",
+      "dataFonte": "2026-12-14",
       "moedas": {
         "USD": {
           "compra": 913,
           "venda": 913
         },
         "EUR": {
-          "compra": 988.5051,
-          "venda": 988.5051
+          "compra": 981.8403,
+          "venda": 981.8403,
+          "anterior": {
+            "compra": 988.5051,
+            "venda": 988.5051
+          }
         },
         "ZAR": {
-          "compra": 52.282,
-          "venda": 52.282
+          "compra": 51.953,
+          "venda": 51.953,
+          "anterior": {
+            "compra": 52.282,
+            "venda": 52.282
+          }
         }
       },
       "desactualizado": false,
@@ -42,19 +50,27 @@
       "fonteUrl": "https://www.bna.ao",
       "origem": "estimativa",
       "estimativa": true,
-      "dataFonte": "2026-12-11",
+      "dataFonte": "2026-12-14",
       "moedas": {
         "USD": {
           "compra": 1002.474,
           "venda": 1205.16
         },
         "EUR": {
-          "compra": 1085.379,
-          "venda": 1304.827
+          "compra": 1078.061,
+          "venda": 1296.029,
+          "anterior": {
+            "compra": 1085.379,
+            "venda": 1304.827
+          }
         },
         "ZAR": {
-          "compra": 57.406,
-          "venda": 69.012
+          "compra": 57.044,
+          "venda": 68.578,
+          "anterior": {
+            "compra": 57.406,
+            "venda": 69.012
+          }
         }
       },
       "desactualizado": false,
@@ -71,19 +87,27 @@
       "fonteUrl": "https://www.bna.ao",
       "origem": "estimativa",
       "estimativa": true,
-      "dataFonte": "2026-12-11",
+      "dataFonte": "2026-12-14",
       "moedas": {
         "USD": {
           "compra": 915.739,
           "venda": 940.39
         },
         "EUR": {
-          "compra": 991.471,
-          "venda": 1018.16
+          "compra": 984.786,
+          "venda": 1011.296,
+          "anterior": {
+            "compra": 991.471,
+            "venda": 1018.16
+          }
         },
         "ZAR": {
-          "compra": 52.439,
-          "venda": 53.85
+          "compra": 52.109,
+          "venda": 53.512,
+          "anterior": {
+            "compra": 52.439,
+            "venda": 53.85
+          }
         }
       },
       "desactualizado": false,
@@ -99,7 +123,7 @@
       "fonteUrl": "https://www.unitransfer.co.ao/",
       "origem": "unitransfer",
       "estimativa": false,
-      "dataFonte": "2026-12-14T08:48:02.305Z",
+      "dataFonte": "2026-12-15T05:46:44.895Z",
       "moedas": {
         "USD": {
           "compra": 1000,
@@ -127,19 +151,27 @@
       "fonteUrl": "https://www.bna.ao",
       "origem": "estimativa",
       "estimativa": true,
-      "dataFonte": "2026-12-11",
+      "dataFonte": "2026-12-14",
       "moedas": {
         "USD": {
           "compra": 1048.091,
           "venda": 1260
         },
         "EUR": {
-          "compra": 1134.768,
-          "venda": 1364.202
+          "compra": 1127.117,
+          "venda": 1355.004,
+          "anterior": {
+            "compra": 1134.768,
+            "venda": 1364.202
+          }
         },
         "ZAR": {
-          "compra": 60.018,
-          "venda": 72.153
+          "compra": 59.64,
+          "venda": 71.699,
+          "anterior": {
+            "compra": 60.018,
+            "venda": 72.153
+          }
         }
       },
       "desactualizado": false,
