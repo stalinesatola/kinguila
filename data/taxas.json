@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "actualizadoEm": "2026-12-15T05:46:44.895Z",
+  "actualizadoEm": "2026-12-16T01:39:28.774Z",
   "fuso": "Africa/Luanda",
   "metodo": "bna",
   "desactualizado": false,
@@ -15,26 +15,26 @@
       "fonteUrl": "https://www.bna.ao",
       "origem": "bna",
       "estimativa": false,
-      "dataFonte": "2026-12-14",
+      "dataFonte": "2026-12-15",
       "moedas": {
         "USD": {
           "compra": 913,
           "venda": 913
         },
         "EUR": {
-          "compra": 981.8403,
-          "venda": 981.8403,
+          "compra": 979.9229,
+          "venda": 979.9229,
           "anterior": {
-            "compra": 988.5051,
-            "venda": 988.5051
+            "compra": 981.8403,
+            "venda": 981.8403
           }
         },
         "ZAR": {
-          "compra": 51.953,
-          "venda": 51.953,
+          "compra": 51.9668,
+          "venda": 51.9668,
           "anterior": {
-            "compra": 52.282,
-            "venda": 52.282
+            "compra": 51.953,
+            "venda": 51.953
           }
         }
       },
@@ -50,26 +50,26 @@
       "fonteUrl": "https://www.bna.ao",
       "origem": "estimativa",
       "estimativa": true,
-      "dataFonte": "2026-12-14",
+      "dataFonte": "2026-12-15",
       "moedas": {
         "USD": {
           "compra": 1002.474,
           "venda": 1205.16
         },
         "EUR": {
-          "compra": 1078.061,
-          "venda": 1296.029,
+          "compra": 1075.955,
+          "venda": 1293.498,
           "anterior": {
-            "compra": 1085.379,
-            "venda": 1304.827
+            "compra": 1078.061,
+            "venda": 1296.029
           }
         },
         "ZAR": {
-          "compra": 57.044,
-          "venda": 68.578,
+          "compra": 57.06,
+          "venda": 68.596,
           "anterior": {
-            "compra": 57.406,
-            "venda": 69.012
+            "compra": 57.044,
+            "venda": 68.578
           }
         }
       },
@@ -87,26 +87,26 @@
       "fonteUrl": "https://www.bna.ao",
       "origem": "estimativa",
       "estimativa": true,
-      "dataFonte": "2026-12-14",
+      "dataFonte": "2026-12-15",
       "moedas": {
         "USD": {
           "compra": 915.739,
           "venda": 940.39
         },
         "EUR": {
-          "compra": 984.786,
-          "venda": 1011.296,
+          "compra": 982.863,
+          "venda": 1009.321,
           "anterior": {
-            "compra": 991.471,
-            "venda": 1018.16
+            "compra": 984.786,
+            "venda": 1011.296
           }
         },
         "ZAR": {
-          "compra": 52.109,
-          "venda": 53.512,
+          "compra": 52.123,
+          "venda": 53.526,
           "anterior": {
-            "compra": 52.439,
-            "venda": 53.85
+            "compra": 52.109,
+            "venda": 53.512
           }
         }
       },
@@ -123,7 +123,7 @@
       "fonteUrl": "https://www.unitransfer.co.ao/",
       "origem": "unitransfer",
       "estimativa": false,
-      "dataFonte": "2026-12-15T05:46:44.895Z",
+      "dataFonte": "2026-12-16T01:39:28.774Z",
       "moedas": {
         "USD": {
           "compra": 1000,
@@ -151,26 +151,26 @@
       "fonteUrl": "https://www.bna.ao",
       "origem": "estimativa",
       "estimativa": true,
-      "dataFonte": "2026-12-14",
+      "dataFonte": "2026-12-15",
       "moedas": {
         "USD": {
           "compra": 1048.091,
           "venda": 1260
         },
         "EUR": {
-          "compra": 1127.117,
-          "venda": 1355.004,
+          "compra": 1124.916,
+          "venda": 1352.358,
           "anterior": {
-            "compra": 1134.768,
-            "venda": 1364.202
+            "compra": 1127.117,
+            "venda": 1355.004
           }
         },
         "ZAR": {
-          "compra": 59.64,
-          "venda": 71.699,
+          "compra": 59.656,
+          "venda": 71.718,
           "anterior": {
-            "compra": 60.018,
-            "venda": 72.153
+            "compra": 59.64,
+            "venda": 71.699
           }
         }
       },
