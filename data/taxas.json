@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "actualizadoEm": "2026-12-17T17:22:48.466Z",
+  "actualizadoEm": "2026-12-17T21:33:49.044Z",
   "fuso": "Africa/Luanda",
   "metodo": "bna",
   "desactualizado": false,
@@ -27,11 +27,7 @@
         },
         "ZAR": {
           "compra": 51.6038,
-          "venda": 51.6038,
-          "anterior": {
-            "compra": 51.6079,
-            "venda": 51.6079
-          }
+          "venda": 51.6038
         }
       },
       "desactualizado": false,
@@ -58,11 +54,7 @@
         },
         "ZAR": {
           "compra": 56.661,
-          "venda": 68.117,
-          "anterior": {
-            "compra": 56.665,
-            "venda": 68.122
-          }
+          "venda": 68.117
         }
       },
       "desactualizado": false,
@@ -91,11 +83,7 @@
         },
         "ZAR": {
           "compra": 51.759,
-          "venda": 53.152,
-          "anterior": {
-            "compra": 51.763,
-            "venda": 53.156
-          }
+          "venda": 53.152
         }
       },
       "desactualizado": false,
@@ -111,7 +99,7 @@
       "fonteUrl": "https://www.unitransfer.co.ao/",
       "origem": "unitransfer",
       "estimativa": false,
-      "dataFonte": "2026-12-17T17:22:48.466Z",
+      "dataFonte": "2026-12-17T21:33:49.044Z",
       "moedas": {
         "USD": {
           "compra": 1000,
@@ -151,11 +139,7 @@
         },
         "ZAR": {
           "compra": 59.239,
-          "venda": 71.217,
-          "anterior": {
-            "compra": 59.244,
-            "venda": 71.222
-          }
+          "venda": 71.217
         }
       },
       "desactualizado": false,
