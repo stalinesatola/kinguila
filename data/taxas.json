@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "actualizadoEm": "2026-12-21T12:25:08.601Z",
+  "actualizadoEm": "2026-12-21T21:20:39.353Z",
   "fuso": "Africa/Luanda",
   "metodo": "bna",
   "desactualizado": false,
@@ -23,19 +23,11 @@
         },
         "EUR": {
           "compra": 996.9138,
-          "venda": 996.9138,
-          "anterior": {
-            "compra": 978.0056,
-            "venda": 978.0056
-          }
+          "venda": 996.9138
         },
         "ZAR": {
           "compra": 52.513,
-          "venda": 52.513,
-          "anterior": {
-            "compra": 51.6146,
-            "venda": 51.6146
-          }
+          "venda": 52.513
         }
       },
       "desactualizado": false,
@@ -58,19 +50,11 @@
         },
         "EUR": {
           "compra": 1094.611,
-          "venda": 1315.926,
-          "anterior": {
-            "compra": 1073.85,
-            "venda": 1290.967
-          }
+          "venda": 1315.926
         },
         "ZAR": {
           "compra": 57.659,
-          "venda": 69.317,
-          "anterior": {
-            "compra": 56.673,
-            "venda": 68.131
-          }
+          "venda": 69.317
         }
       },
       "desactualizado": false,
@@ -95,19 +79,11 @@
         },
         "EUR": {
           "compra": 999.905,
-          "venda": 1026.821,
-          "anterior": {
-            "compra": 980.94,
-            "venda": 1007.346
-          }
+          "venda": 1026.821
         },
         "ZAR": {
           "compra": 52.671,
-          "venda": 54.088,
-          "anterior": {
-            "compra": 51.769,
-            "venda": 53.163
-          }
+          "venda": 54.088
         }
       },
       "desactualizado": false,
@@ -123,7 +99,7 @@
       "fonteUrl": "https://www.unitransfer.co.ao/",
       "origem": "unitransfer",
       "estimativa": false,
-      "dataFonte": "2026-12-21T12:25:08.601Z",
+      "dataFonte": "2026-12-21T21:20:39.353Z",
       "moedas": {
         "USD": {
           "compra": 1000,
@@ -159,19 +135,11 @@
         },
         "EUR": {
           "compra": 1144.421,
-          "venda": 1375.807,
-          "anterior": {
-            "compra": 1122.715,
-            "venda": 1349.712
-          }
+          "venda": 1375.807
         },
         "ZAR": {
           "compra": 60.283,
-          "venda": 72.471,
-          "anterior": {
-            "compra": 59.252,
-            "venda": 71.232
-          }
+          "venda": 72.471
         }
       },
       "desactualizado": false,
