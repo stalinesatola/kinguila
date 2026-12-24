@@ -1,48 +1,63 @@
 {
   "versao": 1,
-  "actualizadoEm": "2026-12-23T23:35:08.831Z",
+  "actualizadoEm": "2026-12-24T11:59:09.182Z",
   "fuso": "Africa/Luanda",
-  "metodo": "bna",
-  "desactualizado": false,
-  "erros": [],
+  "metodo": "misto",
+  "desactualizado": true,
+  "erros": [
+    {
+      "fonte": "bna",
+      "mensagem": "usd/b: tempo esgotado; usd/g: tempo esgotado; eur/b: tempo esgotado; eur/g: tempo esgotado; zar/b: tempo esgotado; zar/g: tempo esgotado"
+    }
+  ],
   "mercados": [
     {
       "id": "bna",
       "nome": "BNA",
       "detalhe": "Taxa de referência",
       "aviso": null,
-      "fonte": "Banco Nacional de Angola",
-      "fonteUrl": "https://www.bna.ao",
-      "origem": "bna",
+      "fonte": "AngoCâmbio (taxa BNA)",
+      "fonteUrl": "https://angocambio.ao",
+      "origem": "angocambio",
       "estimativa": false,
-      "dataFonte": "2026-12-23",
+      "dataFonte": "2026-12-23T18:00:09+01:00",
       "moedas": {
         "USD": {
           "compra": 913,
           "venda": 913
         },
         "EUR": {
-          "compra": 1003.3057,
-          "venda": 1003.3057
+          "compra": 1003.306,
+          "venda": 1003.306,
+          "anterior": {
+            "compra": 1003.3057,
+            "venda": 1003.3057
+          }
         },
         "ZAR": {
-          "compra": 52.6999,
-          "venda": 52.6999
+          "compra": null,
+          "venda": null,
+          "anterior": {
+            "compra": 52.6999,
+            "venda": 52.6999
+          }
         }
       },
       "desactualizado": false,
-      "notas": []
+      "notas": [
+        "REST oficial do BNA indisponível nesta actualização. A mostrar a taxa BNA publicada pela AngoCâmbio."
+      ]
     },
     {
       "id": "kinguila",
       "nome": "Kinguila",
       "detalhe": "Mercado paralelo",
       "aviso": "Taxa do mercado informal, apenas para informação. Não é uma oferta de câmbio.",
-      "fonte": "Estimativa com base no BNA",
-      "fonteUrl": "https://www.bna.ao",
-      "origem": "estimativa",
-      "estimativa": true,
-      "dataFonte": "2026-12-23",
+      "fonte": "AngoCâmbio",
+      "fonteUrl": "https://angocambio.ao",
+      "origem": "angocambio",
+      "estimativa": false,
+      "dataFonte": "2026-12-23T18:00:09+01:00",
       "moedas": {
         "USD": {
           "compra": 1002.474,
@@ -53,13 +68,17 @@
           "venda": 1324.364
         },
         "ZAR": {
-          "compra": 57.864,
-          "venda": 69.564
+          "compra": null,
+          "venda": null,
+          "anterior": {
+            "compra": 57.864,
+            "venda": 69.564
+          }
         }
       },
       "desactualizado": false,
       "notas": [
-        "Estimativa com base no BNA: venda +32% e compra +9,8%. Calibrada em 2026-12-02."
+        "REST oficial do BNA indisponível. A mostrar o valor publicado pela AngoCâmbio, não a estimativa."
       ]
     },
     {
@@ -67,11 +86,11 @@
       "nome": "Bancos comerciais",
       "detalhe": "Taxas anunciadas",
       "aviso": null,
-      "fonte": "Estimativa com base no BNA",
-      "fonteUrl": "https://www.bna.ao",
-      "origem": "estimativa",
-      "estimativa": true,
-      "dataFonte": "2026-12-23",
+      "fonte": "AngoCâmbio",
+      "fonteUrl": "https://angocambio.ao",
+      "origem": "angocambio",
+      "estimativa": false,
+      "dataFonte": "2026-12-23T18:00:09+01:00",
       "moedas": {
         "USD": {
           "compra": 915.739,
@@ -82,41 +101,59 @@
           "venda": 1033.405
         },
         "ZAR": {
-          "compra": 52.858,
-          "venda": 54.281
+          "compra": null,
+          "venda": null,
+          "anterior": {
+            "compra": 52.858,
+            "venda": 54.281
+          }
         }
       },
       "desactualizado": false,
       "notas": [
-        "Estimativa com base no BNA: venda +3% e compra +0,3%. Calibrada em 2026-12-02."
+        "REST oficial do BNA indisponível. A mostrar o valor publicado pela AngoCâmbio, não a estimativa."
       ]
     },
     {
       "id": "casas",
       "nome": "Casa de câmbio",
-      "detalhe": "Unitransfer",
-      "fonte": "Unitransfer",
-      "fonteUrl": "https://www.unitransfer.co.ao/",
-      "origem": "unitransfer",
+      "detalhe": "Casas de câmbio",
+      "aviso": null,
+      "fonte": "AngoCâmbio",
+      "fonteUrl": "https://angocambio.ao",
+      "origem": "angocambio",
       "estimativa": false,
-      "dataFonte": "2026-12-23T23:35:08.831Z",
+      "dataFonte": "2026-12-23T18:00:09+01:00",
       "moedas": {
         "USD": {
-          "compra": 1000,
-          "venda": 1160
+          "compra": 945.868,
+          "venda": 1113.86,
+          "anterior": {
+            "compra": 1000,
+            "venda": 1160
+          }
         },
         "EUR": {
-          "compra": 1160,
-          "venda": 1355
+          "compra": 1039.425,
+          "venda": 1224.033,
+          "anterior": {
+            "compra": 1160,
+            "venda": 1355
+          }
         },
         "ZAR": {
-          "compra": 53,
-          "venda": 70
+          "compra": null,
+          "venda": null,
+          "anterior": {
+            "compra": 53,
+            "venda": 70
+          }
         }
       },
       "desactualizado": false,
-      "notas": [],
-      "aviso": null
+      "notas": [
+        "REST oficial do BNA indisponível. A mostrar o valor publicado pela AngoCâmbio, não a estimativa."
+      ]
     },
     {
       "id": "digital",
@@ -127,7 +164,7 @@
       "fonteUrl": "https://www.bna.ao",
       "origem": "estimativa",
       "estimativa": true,
-      "dataFonte": "2026-12-23",
+      "dataFonte": "2026-12-23T18:00:09+01:00",
       "moedas": {
         "USD": {
           "compra": 1048.091,
@@ -138,8 +175,12 @@
           "venda": 1384.628
         },
         "ZAR": {
-          "compra": 60.498,
-          "venda": 72.729
+          "compra": null,
+          "venda": null,
+          "anterior": {
+            "compra": 60.498,
+            "venda": 72.729
+          }
         }
       },
       "desactualizado": false,
