@@ -1,84 +1,73 @@
 {
   "versao": 1,
-  "actualizadoEm": "2026-12-24T11:59:09.182Z",
+  "actualizadoEm": "2026-12-24T18:17:13.193Z",
   "fuso": "Africa/Luanda",
-  "metodo": "misto",
-  "desactualizado": true,
-  "erros": [
-    {
-      "fonte": "bna",
-      "mensagem": "usd/b: tempo esgotado; usd/g: tempo esgotado; eur/b: tempo esgotado; eur/g: tempo esgotado; zar/b: tempo esgotado; zar/g: tempo esgotado"
-    }
-  ],
+  "metodo": "bna",
+  "desactualizado": false,
+  "erros": [],
   "mercados": [
     {
       "id": "bna",
       "nome": "BNA",
       "detalhe": "Taxa de referência",
       "aviso": null,
-      "fonte": "AngoCâmbio (taxa BNA)",
-      "fonteUrl": "https://angocambio.ao",
-      "origem": "angocambio",
+      "fonte": "Banco Nacional de Angola",
+      "fonteUrl": "https://www.bna.ao",
+      "origem": "bna",
       "estimativa": false,
-      "dataFonte": "2026-12-23T18:00:09+01:00",
+      "dataFonte": "2026-12-24",
       "moedas": {
         "USD": {
           "compra": 913,
           "venda": 913
         },
         "EUR": {
-          "compra": 1003.306,
-          "venda": 1003.306,
+          "compra": 977.4578,
+          "venda": 977.4578,
           "anterior": {
-            "compra": 1003.3057,
-            "venda": 1003.3057
+            "compra": 1003.306,
+            "venda": 1003.306
           }
         },
         "ZAR": {
-          "compra": null,
-          "venda": null,
-          "anterior": {
-            "compra": 52.6999,
-            "venda": 52.6999
-          }
+          "compra": 51.5301,
+          "venda": 51.5301
         }
       },
       "desactualizado": false,
-      "notas": [
-        "REST oficial do BNA indisponível nesta actualização. A mostrar a taxa BNA publicada pela AngoCâmbio."
-      ]
+      "notas": []
     },
     {
       "id": "kinguila",
       "nome": "Kinguila",
       "detalhe": "Mercado paralelo",
       "aviso": "Taxa do mercado informal, apenas para informação. Não é uma oferta de câmbio.",
-      "fonte": "AngoCâmbio",
-      "fonteUrl": "https://angocambio.ao",
-      "origem": "angocambio",
-      "estimativa": false,
-      "dataFonte": "2026-12-23T18:00:09+01:00",
+      "fonte": "Estimativa com base no BNA",
+      "fonteUrl": "https://www.bna.ao",
+      "origem": "estimativa",
+      "estimativa": true,
+      "dataFonte": "2026-12-24",
       "moedas": {
         "USD": {
           "compra": 1002.474,
           "venda": 1205.16
         },
         "EUR": {
-          "compra": 1101.63,
-          "venda": 1324.364
+          "compra": 1073.249,
+          "venda": 1290.244,
+          "anterior": {
+            "compra": 1101.63,
+            "venda": 1324.364
+          }
         },
         "ZAR": {
-          "compra": null,
-          "venda": null,
-          "anterior": {
-            "compra": 57.864,
-            "venda": 69.564
-          }
+          "compra": 56.58,
+          "venda": 68.02
         }
       },
       "desactualizado": false,
       "notas": [
-        "REST oficial do BNA indisponível. A mostrar o valor publicado pela AngoCâmbio, não a estimativa."
+        "Estimativa com base no BNA: venda +32% e compra +9,8%. Calibrada em 2026-12-02."
       ]
     },
     {
@@ -86,74 +75,60 @@
       "nome": "Bancos comerciais",
       "detalhe": "Taxas anunciadas",
       "aviso": null,
-      "fonte": "AngoCâmbio",
-      "fonteUrl": "https://angocambio.ao",
-      "origem": "angocambio",
-      "estimativa": false,
-      "dataFonte": "2026-12-23T18:00:09+01:00",
+      "fonte": "Estimativa com base no BNA",
+      "fonteUrl": "https://www.bna.ao",
+      "origem": "estimativa",
+      "estimativa": true,
+      "dataFonte": "2026-12-24",
       "moedas": {
         "USD": {
           "compra": 915.739,
           "venda": 940.39
         },
         "EUR": {
-          "compra": 1006.316,
-          "venda": 1033.405
+          "compra": 980.39,
+          "venda": 1006.782,
+          "anterior": {
+            "compra": 1006.316,
+            "venda": 1033.405
+          }
         },
         "ZAR": {
-          "compra": null,
-          "venda": null,
-          "anterior": {
-            "compra": 52.858,
-            "venda": 54.281
-          }
+          "compra": 51.685,
+          "venda": 53.076
         }
       },
       "desactualizado": false,
       "notas": [
-        "REST oficial do BNA indisponível. A mostrar o valor publicado pela AngoCâmbio, não a estimativa."
+        "Estimativa com base no BNA: venda +3% e compra +0,3%. Calibrada em 2026-12-02."
       ]
     },
     {
       "id": "casas",
       "nome": "Casa de câmbio",
-      "detalhe": "Casas de câmbio",
-      "aviso": null,
-      "fonte": "AngoCâmbio",
-      "fonteUrl": "https://angocambio.ao",
-      "origem": "angocambio",
+      "detalhe": "Unitransfer",
+      "fonte": "Unitransfer",
+      "fonteUrl": "https://www.unitransfer.co.ao/",
+      "origem": "unitransfer",
       "estimativa": false,
-      "dataFonte": "2026-12-23T18:00:09+01:00",
+      "dataFonte": "2026-12-24T18:17:13.193Z",
       "moedas": {
         "USD": {
-          "compra": 945.868,
-          "venda": 1113.86,
-          "anterior": {
-            "compra": 1000,
-            "venda": 1160
-          }
+          "compra": 1000,
+          "venda": 1160
         },
         "EUR": {
-          "compra": 1039.425,
-          "venda": 1224.033,
-          "anterior": {
-            "compra": 1160,
-            "venda": 1355
-          }
+          "compra": 1160,
+          "venda": 1355
         },
         "ZAR": {
-          "compra": null,
-          "venda": null,
-          "anterior": {
-            "compra": 53,
-            "venda": 70
-          }
+          "compra": 53,
+          "venda": 70
         }
       },
       "desactualizado": false,
-      "notas": [
-        "REST oficial do BNA indisponível. A mostrar o valor publicado pela AngoCâmbio, não a estimativa."
-      ]
+      "notas": [],
+      "aviso": null
     },
     {
       "id": "digital",
@@ -164,23 +139,23 @@
       "fonteUrl": "https://www.bna.ao",
       "origem": "estimativa",
       "estimativa": true,
-      "dataFonte": "2026-12-23T18:00:09+01:00",
+      "dataFonte": "2026-12-24",
       "moedas": {
         "USD": {
           "compra": 1048.091,
           "venda": 1260
         },
         "EUR": {
-          "compra": 1151.759,
-          "venda": 1384.628
+          "compra": 1122.086,
+          "venda": 1348.956,
+          "anterior": {
+            "compra": 1151.759,
+            "venda": 1384.628
+          }
         },
         "ZAR": {
-          "compra": null,
-          "venda": null,
-          "anterior": {
-            "compra": 60.498,
-            "venda": 72.729
-          }
+          "compra": 59.155,
+          "venda": 71.115
         }
       },
       "desactualizado": false,
