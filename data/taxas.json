@@ -1,72 +1,73 @@
 {
   "versao": 1,
-  "actualizadoEm": "2026-12-29T20:59:17.489Z",
+  "actualizadoEm": "2026-12-30T12:22:34.712Z",
   "fuso": "Africa/Luanda",
-  "metodo": "misto",
-  "desactualizado": true,
-  "erros": [
-    {
-      "fonte": "bna",
-      "mensagem": "usd/b: falha de rede; usd/g: falha de rede; eur/b: falha de rede; eur/g: falha de rede; zar/b: falha de rede; zar/g: falha de rede"
-    }
-  ],
+  "metodo": "bna",
+  "desactualizado": false,
+  "erros": [],
   "mercados": [
     {
       "id": "bna",
       "nome": "BNA",
       "detalhe": "Taxa de referência",
       "aviso": null,
-      "fonte": "AngoCâmbio (taxa BNA)",
-      "fonteUrl": "https://angocambio.ao",
-      "origem": "angocambio",
+      "fonte": "Banco Nacional de Angola",
+      "fonteUrl": "https://www.bna.ao",
+      "origem": "bna",
       "estimativa": false,
-      "dataFonte": "2026-12-28T18:00:09+01:00",
+      "dataFonte": "2026-12-30",
       "moedas": {
         "USD": {
           "compra": 913,
           "venda": 913
         },
         "EUR": {
-          "compra": 974.627,
-          "venda": 974.627
+          "compra": 987.9148,
+          "venda": 987.9148,
+          "anterior": {
+            "compra": 974.627,
+            "venda": 974.627
+          }
         },
         "ZAR": {
-          "compra": null,
-          "venda": null
+          "compra": 51.9413,
+          "venda": 51.9413
         }
       },
       "desactualizado": false,
-      "notas": [
-        "REST oficial do BNA indisponível nesta actualização. A mostrar a taxa BNA publicada pela AngoCâmbio."
-      ]
+      "notas": []
     },
     {
       "id": "kinguila",
       "nome": "Kinguila",
       "detalhe": "Mercado paralelo",
       "aviso": "Taxa do mercado informal, apenas para informação. Não é uma oferta de câmbio.",
-      "fonte": "AngoCâmbio",
-      "fonteUrl": "https://angocambio.ao",
-      "origem": "angocambio",
-      "estimativa": false,
-      "dataFonte": "2026-12-28T18:00:09+01:00",
+      "fonte": "Estimativa com base no BNA",
+      "fonteUrl": "https://www.bna.ao",
+      "origem": "estimativa",
+      "estimativa": true,
+      "dataFonte": "2026-12-30",
       "moedas": {
         "USD": {
           "compra": 1002.474,
           "venda": 1205.16
         },
         "EUR": {
-          "compra": 1070.141,
-          "venda": 1286.508
+          "compra": 1084.73,
+          "venda": 1304.048,
+          "anterior": {
+            "compra": 1070.141,
+            "venda": 1286.508
+          }
         },
         "ZAR": {
-          "compra": null,
-          "venda": null
+          "compra": 57.032,
+          "venda": 68.563
         }
       },
       "desactualizado": false,
       "notas": [
-        "REST oficial do BNA indisponível. A mostrar o valor publicado pela AngoCâmbio, não a estimativa."
+        "Estimativa com base no BNA: venda +32% e compra +9,8%. Calibrada em 2026-12-02."
       ]
     },
     {
@@ -74,58 +75,60 @@
       "nome": "Bancos comerciais",
       "detalhe": "Taxas anunciadas",
       "aviso": null,
-      "fonte": "AngoCâmbio",
-      "fonteUrl": "https://angocambio.ao",
-      "origem": "angocambio",
-      "estimativa": false,
-      "dataFonte": "2026-12-28T18:00:09+01:00",
+      "fonte": "Estimativa com base no BNA",
+      "fonteUrl": "https://www.bna.ao",
+      "origem": "estimativa",
+      "estimativa": true,
+      "dataFonte": "2026-12-30",
       "moedas": {
         "USD": {
           "compra": 915.739,
           "venda": 940.39
         },
         "EUR": {
-          "compra": 977.551,
-          "venda": 1003.866
+          "compra": 990.879,
+          "venda": 1017.552,
+          "anterior": {
+            "compra": 977.551,
+            "venda": 1003.866
+          }
         },
         "ZAR": {
-          "compra": null,
-          "venda": null
+          "compra": 52.097,
+          "venda": 53.5
         }
       },
       "desactualizado": false,
       "notas": [
-        "REST oficial do BNA indisponível. A mostrar o valor publicado pela AngoCâmbio, não a estimativa."
+        "Estimativa com base no BNA: venda +3% e compra +0,3%. Calibrada em 2026-12-02."
       ]
     },
     {
       "id": "casas",
       "nome": "Casa de câmbio",
-      "detalhe": "Casas de câmbio",
-      "aviso": null,
-      "fonte": "AngoCâmbio",
-      "fonteUrl": "https://angocambio.ao",
-      "origem": "angocambio",
+      "detalhe": "Unitransfer",
+      "fonte": "Unitransfer",
+      "fonteUrl": "https://www.unitransfer.co.ao/",
+      "origem": "unitransfer",
       "estimativa": false,
-      "dataFonte": "2026-12-28T18:00:09+01:00",
+      "dataFonte": "2026-12-30T12:22:34.712Z",
       "moedas": {
         "USD": {
-          "compra": 945.868,
-          "venda": 1113.86
+          "compra": 1000,
+          "venda": 1160
         },
         "EUR": {
-          "compra": 1009.714,
-          "venda": 1189.045
+          "compra": 1160,
+          "venda": 1355
         },
         "ZAR": {
-          "compra": null,
-          "venda": null
+          "compra": 53,
+          "venda": 70
         }
       },
       "desactualizado": false,
-      "notas": [
-        "REST oficial do BNA indisponível. A mostrar o valor publicado pela AngoCâmbio, não a estimativa."
-      ]
+      "notas": [],
+      "aviso": null
     },
     {
       "id": "digital",
@@ -136,19 +139,23 @@
       "fonteUrl": "https://www.bna.ao",
       "origem": "estimativa",
       "estimativa": true,
-      "dataFonte": "2026-12-28T18:00:09+01:00",
+      "dataFonte": "2026-12-30",
       "moedas": {
         "USD": {
           "compra": 1048.091,
           "venda": 1260
         },
         "EUR": {
-          "compra": 1118.836,
-          "venda": 1345.049
+          "compra": 1134.09,
+          "venda": 1363.387,
+          "anterior": {
+            "compra": 1118.836,
+            "venda": 1345.049
+          }
         },
         "ZAR": {
-          "compra": null,
-          "venda": null
+          "compra": 59.627,
+          "venda": 71.682
         }
       },
       "desactualizado": false,
