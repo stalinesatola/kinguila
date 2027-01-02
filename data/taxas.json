@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "actualizadoEm": "2027-01-01T21:03:29.396Z",
+  "actualizadoEm": "2027-01-02T11:48:58.520Z",
   "fuso": "Africa/Luanda",
   "metodo": "bna",
   "desactualizado": false,
@@ -99,7 +99,7 @@
       "fonteUrl": "https://www.unitransfer.co.ao/",
       "origem": "unitransfer",
       "estimativa": false,
-      "dataFonte": "2027-01-01T21:03:29.396Z",
+      "dataFonte": "2027-01-02T11:48:58.520Z",
       "moedas": {
         "USD": {
           "compra": 1000,
